@@ -1,0 +1,3368 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050811" />
+  <meta name="description" content="Mystery Cuisines Party Game — Web App ottimizzata per iOS, Android, Windows e macOS." />
+
+  <!-- Ottimizzazione Web App iOS / Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mystery Cuisines" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <!-- Ottimizzazione Web App Android / Chrome / Windows -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="msapplication-TileColor" content="#050811" />
+  <meta name="msapplication-tap-highlight" content="no" />
+
+  <title>MYSTERY CUISINES - PARTY GAME</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            display: ['Cinzel', 'Georgia', 'serif']
+          },
+          colors: {
+            night: {
+              950: '#050811',
+              900: '#080d1a',
+              850: '#0b1224',
+              800: '#101932',
+              700: '#182445'
+            },
+            ice: {
+              100: '#f4faff',
+              200: '#dceeff',
+              300: '#b8dcff',
+              400: '#7cc0ff'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-deep: #050811;
+      --bg-mid: #0b1224;
+      --ice-glow: rgba(124, 192, 255, 0.32);
+      --sat: env(safe-area-inset-top, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #101b38 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, [role="button"], summary, select {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    input, textarea {
+      font-size: 16px; /* Evita auto-zoom su iOS Safari */
+      touch-action: manipulation;
+    }
+
+    @media (min-width: 640px) {
+      input.desktop-sm {
+        font-size: 0.875rem;
+      }
+    }
+
+    .app-shell {
+      padding-top: calc(1.25rem + var(--sat));
+      padding-right: calc(1rem + var(--sar));
+      padding-bottom: calc(1.25rem + var(--sab));
+      padding-left: calc(1rem + var(--sal));
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding-top: calc(2rem + var(--sat));
+        padding-right: calc(1.5rem + var(--sar));
+        padding-bottom: calc(2rem + var(--sab));
+        padding-left: calc(1.5rem + var(--sal));
+      }
+    }
+
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .aurora-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(90px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+      transform: translateZ(0);
+    }
+
+    .aurora-orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -90px;
+      left: 50%;
+      transform: translateX(-50%) translateZ(0);
+      background: radial-gradient(circle, rgba(138, 206, 255, 0.36), rgba(37, 99, 235, 0.05) 70%, transparent);
+    }
+
+    .aurora-orb-2 {
+      width: 260px;
+      height: 260px;
+      bottom: 8%;
+      right: -60px;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.22), transparent 72%);
+    }
+
+    .ice-metal-title {
+      font-family: 'Cinzel', Georgia, serif;
+      background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #e6f4ff 26%,
+        #9fd3ff 52%,
+        #f8fcff 72%,
+        #68a8e8 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(147, 210, 255, 0.38))
+              drop-shadow(0 4px 14px rgba(2, 6, 23, 0.9));
+      letter-spacing: 0.08em;
+    }
+
+    .ice-subtitle {
+      letter-spacing: 0.36em;
+      text-shadow: 0 0 16px rgba(125, 211, 252, 0.32);
+    }
+
+    .glass-panel {
+      background: linear-gradient(160deg, rgba(16, 25, 50, 0.86) 0%, rgba(8, 13, 26, 0.92) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(165, 216, 255, 0.16);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-subcard {
+      background: rgba(11, 18, 36, 0.72);
+      border: 1px solid rgba(148, 197, 255, 0.13);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .btn-ice {
+      background: linear-gradient(135deg, #e0f2fe 0%, #7dd3fc 48%, #38bdf8 100%);
+      color: #061024;
+      box-shadow: 0 8px 28px rgba(56, 189, 248, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-ice:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 34px rgba(125, 211, 252, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      filter: brightness(1.04);
+    }
+
+    .btn-ice:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-ice:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .screen-view {
+      animation: screenFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .cloche-dome {
+      transform-origin: bottom center;
+      transition: transform 0.85s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.5s ease;
+    }
+
+    .cloche-dome.lifted {
+      transform: translateY(-88px) rotate(-14deg) scale(0.95);
+    }
+
+    .tray-contents {
+      transition: opacity 0.55s ease 0.22s, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+    }
+
+    .tray-contents.hidden-contents {
+      opacity: 0.12;
+      transform: translateY(8px) scale(0.98);
+    }
+
+    .tray-contents.revealed-contents {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .reveal-card {
+      animation: revealPop 0.48s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
+    }
+
+    @keyframes revealPop {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .screen-view,
+      .reveal-card,
+      .cloche-dome,
+      .tray-contents,
+      .btn-ice {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(8, 13, 26, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(125, 211, 252, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(125, 211, 252, 0.45);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 antialiased selection:bg-sky-400/30 selection:text-sky-100">
+  <div class="aurora-orb aurora-orb-1" aria-hidden="true"></div>
+  <div class="aurora-orb aurora-orb-2" aria-hidden="true"></div>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <div id="toast-container" style="top: calc(1rem + var(--sat));" class="fixed left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <div class="app-shell relative z-10 min-h-screen min-h-[100dvh] flex flex-col justify-between max-w-4xl mx-auto">
+    <header id="top-bar" class="flex items-center justify-between gap-2 mb-4 sm:mb-6">
+      <button
+        type="button"
+        onclick="goToScreen('home')"
+        class="inline-flex items-center gap-2 px-3.5 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold glass-subcard text-ice-200 hover:border-sky-300/40 hover:text-white transition cursor-pointer"
+        title="Torna alla Home (Esc)"
+      >
+        <svg class="w-4 h-4 text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <div id="header-status-slot" class="flex items-center gap-2 flex-wrap justify-end"></div>
+    </header>
+
+    <main id="app-root" class="flex-1 flex flex-col justify-center"></main>
+
+    <footer class="mt-8 pt-4 border-t border-sky-200/10 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>MYSTERY CUISINES · PARTY GAME · iOS · ANDROID · WINDOWS · MACOS</span>
+      <span id="footer-save-info" class="text-slate-500">Salvataggio locale attivo</span>
+    </footer>
+  </div>
+
+  <script>
+    const INGREDIENTS_CATALOG = [
+      { id: 1, name: "Melanzane", category: "Verdure e ortaggi", note: "versatili alla griglia, al forno o in padella" },
+      { id: 2, name: "Zucchine", category: "Verdure e ortaggi", note: "ottime per primi piatti, contorni o torte salate" },
+      { id: 3, name: "Peperoni", category: "Verdure e ortaggi", note: "dolci e colorati, perfetti arrostiti o a listarelle" },
+      { id: 4, name: "Carciofi", category: "Verdure e ortaggi", note: "ideali trifolati, ripieni o crudi in insalata" },
+      { id: 5, name: "Finocchi", category: "Verdure e ortaggi", note: "croccanti a crudo o gratinati al forno" },
+      { id: 6, name: "Spinaci", category: "Verdure e ortaggi", note: "freschi o surgelati, ottimi ripassati con aglio e olio" },
+      { id: 7, name: "Zucca", category: "Verdure e ortaggi", note: "dolce e cremosa, perfetta per vellutate, risotti e gnocchi" },
+      { id: 8, name: "Pomodorini datterini", category: "Verdure e ortaggi", note: "dolci e succosi per sughi veloci o condimenti a crudo" },
+      { id: 9, name: "Cipolle rosse di Tropea", category: "Verdure e ortaggi", note: "delicate, ottime caramellate o in insalata" },
+      { id: 10, name: "Funghi champignon", category: "Verdure e ortaggi", note: "facili da trovare tutto l'anno per sughi e contorni" },
+      { id: 11, name: "Ceci", category: "Legumi, cereali e derivati", note: "ottimi per zuppe, hummus, insalate o croccanti al forno" },
+      { id: 12, name: "Lenticchie", category: "Legumi, cereali e derivati", note: "perfette in umido, con cereali o in insalate tiepide" },
+      { id: 13, name: "Fagioli cannellini", category: "Legumi, cereali e derivati", note: "cremosi, ideali per paste e fagioli o insalate estive" },
+      { id: 14, name: "Riso Carnaroli", category: "Legumi, cereali e derivati", note: "tiene bene la cottura ed è ideale per risotti" },
+      { id: 15, name: "Farro perlato", category: "Legumi, cereali e derivati", note: "pratico e veloce per insalate fredde o minestre" },
+      { id: 16, name: "Cous cous", category: "Legumi, cereali e derivati", note: "rapido da preparare per piatti unici con verdure e spezie" },
+      { id: 17, name: "Polenta istantanea", category: "Legumi, cereali e derivati", note: "comoda da servire morbida o grigliata a fette" },
+      { id: 18, name: "Pane casereccio", category: "Legumi, cereali e derivati", note: "ottimo per bruschette, crostini, panzanella o pangrattato" },
+      { id: 19, name: "Ricotta vaccina", category: "Formaggi e latticini", note: "leggera e cremosa, adatta sia al dolce che al salato" },
+      { id: 20, name: "Mozzarella fior di latte", category: "Formaggi e latticini", note: "ideale per pizze, torte salate e piatti al forno" },
+      { id: 21, name: "Parmigiano Reggiano", category: "Formaggi e latticini", note: "insaporisce primi piatti, vellutate e verdure" },
+      { id: 22, name: "Gorgonzola", category: "Formaggi e latticini", note: "dona sapidità a risotti, gnocchi, polenta o torte salate" },
+      { id: 23, name: "Feta", category: "Formaggi e latticini", note: "sbriciolata su insalate, verdure al forno o pasta fredda" },
+      { id: 24, name: "Provola affumicata", category: "Formaggi e latticini", note: "ottima filante in padella o al forno" },
+      { id: 25, name: "Yogurt greco bianco", category: "Formaggi e latticini", note: "utile per salse veloci, marinature o colazioni" },
+      { id: 26, name: "Petto di pollo", category: "Carne, pesce e uova", note: "magro e veloce da cucinare in bocconcini, straccetti o impanato" },
+      { id: 27, name: "Salsiccia di maiale", category: "Carne, pesce e uova", note: "saporita per sughi, legumi o piatti al forno" },
+      { id: 28, name: "Bacon o pancetta a cubetti", category: "Carne, pesce e uova", note: "aggiunge croccantezza e sapidità a primi e contorni" },
+      { id: 29, name: "Tonno sott'olio", category: "Carne, pesce e uova", note: "sempre utile per sughi rapidi, insalate o torte salate" },
+      { id: 30, name: "Salmone", category: "Carne, pesce e uova", note: "fresco o affumicato, ottimo per primi piatti, secondi o tartine" },
+      { id: 31, name: "Gamberetti", category: "Carne, pesce e uova", note: "veloci da cuocere per paste, risotti o insalate di mare" },
+      { id: 32, name: "Uova", category: "Carne, pesce e uova", note: "base per frittate, carbonare, impasti e dolci" },
+      { id: 33, name: "Prosciutto cotto", category: "Carne, pesce e uova", note: "pratico per ripieni, piadine, toast o torte salate" },
+      { id: 34, name: "Limoni", category: "Frutta e frutta secca", note: "essenziali per acidità, marinature, dolci e condimenti freschi" },
+      { id: 35, name: "Mele", category: "Frutta e frutta secca", note: "ottime in torte, insalate croccanti o abbinate a formaggi e carni" },
+      { id: 36, name: "Pere", category: "Frutta e frutta secca", note: "perfette con formaggi stagionati, noci o in dolci al cucchiaio" },
+      { id: 37, name: "Arance", category: "Frutta e frutta secca", note: "ottime in insalate invernali, succhi o dolci" },
+      { id: 38, name: "Noci", category: "Frutta e frutta secca", note: "croccanti per sughi, insalate, formaggi e dolci" },
+      { id: 39, name: "Mandorle a lamelle", category: "Frutta e frutta secca", note: "ideali per dare croccantezza a contorni, pesci o dolci" },
+      { id: 40, name: "Pinoli", category: "Frutta e frutta secca", note: "classici per pesti, sughi e piatti mediterranei" },
+      { id: 41, name: "Basilico fresco", category: "Erbe, spezie e dispensa", note: "profumato per pomodori, paste, pesti e bruschette" },
+      { id: 42, name: "Rosmarino", category: "Erbe, spezie e dispensa", note: "ideale con patate, carni, focacce e legumi" },
+      { id: 43, name: "Prezzemolo", category: "Erbe, spezie e dispensa", note: "fresco a fine cottura su pesce, verdure e primi piatti" },
+      { id: 44, name: "Aglio", category: "Erbe, spezie e dispensa", note: "base aromatica per soffritti, sughi e verdure ripassate" },
+      { id: 45, name: "Peperoncino", category: "Erbe, spezie e dispensa", note: "per dare una nota piccante a sughi, olio e verdure" },
+      { id: 46, name: "Curcuma", category: "Erbe, spezie e dispensa", note: "colora e insaporisce risotti, zuppe, verdure e salse" },
+      { id: 47, name: "Olive taggiasche", category: "Erbe, spezie e dispensa", note: "saporite per sughi mediterranei, focacce e insalate" },
+      { id: 48, name: "Capperi", category: "Erbe, spezie e dispensa", note: "ottimi per dare sapidità a sughi, salse e piatti di pesce" },
+      { id: 49, name: "Passata di pomodoro", category: "Erbe, spezie e dispensa", note: "base versatile per sughi, pizze, parmigiane e stufati" },
+      { id: 50, name: "Olio extravergine d'oliva", category: "Erbe, spezie e dispensa", note: "fondamentale per condire, rosolare e completare i piatti" }
+    ];
+
+    const STORAGE_KEY = "mystery_cuisines_party_state_v1";
+    const IMPORT_LIST_KEY = "mystery_cuisines_imported_list_v1";
+
+    function createDefaultPlayers(count = 2) {
+      return Array.from({ length: count }, (_, idx) => ({
+        id: `p_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+        name: `Giocatore ${idx + 1}`,
+        ingredients: [],
+        drawnIngredients: [],
+        usedIngredients: [],
+        previousDrawnManual: []
+      }));
+    }
+
+    function createDefaultState() {
+      return {
+        screen: "home",
+        updatedAt: Date.now(),
+        ingredientsPerPlayer: 3,
+        players: createDefaultPlayers(2),
+        activeEntryPlayerIndex: 0,
+        importedMode: false,
+        importedPool: [],
+        shoppingCheckedKeys: [],
+        clocheLifted: false,
+        timer: {
+          totalSeconds: 15 * 60,
+          remainingSeconds: 15 * 60,
+          running: false
+        },
+        voting: {
+          voterIndex: 0,
+          handoffReady: false,
+          votesByVoter: {}
+        },
+        reveal: {
+          revealedCount: 0
+        }
+      };
+    }
+
+    function createDefaultImportedList() {
+      return [
+        { id: "imp_1", name: "Pomodorini datterini", category: "Verdure e ortaggi", checked: false },
+        { id: "imp_2", name: "Mozzarella fior di latte", category: "Formaggi e latticini", checked: false },
+        { id: "imp_3", name: "Basilico fresco", category: "Erbe, spezie e dispensa", checked: false },
+        { id: "imp_4", name: "Olio extravergine d'oliva", category: "Erbe, spezie e dispensa", checked: false }
+      ];
+    }
+
+    let gameState = loadGameState();
+    let importedShoppingList = loadImportedList();
+    let timerIntervalId = null;
+
+    function detectPlatformLabel() {
+      const ua = navigator.userAgent || "";
+      const platform = navigator.platform || "";
+      if (/iPhone|iPad|iPod/i.test(ua)) return "iOS Web App";
+      if (/Android/i.test(ua)) return "Android Web App";
+      if (/Mac/i.test(platform) || /Macintosh/i.test(ua)) return "macOS Web App";
+      if (/Win/i.test(platform) || /Windows/i.test(ua)) return "Windows Web App";
+      return "Web App";
+    }
+
+    function loadGameState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        const players = Array.isArray(parsed.players) && parsed.players.length
+          ? parsed.players.map((p, idx) => ({
+              id: p.id || `p_${idx}`,
+              name: p.name || `Giocatore ${idx + 1}`,
+              ingredients: Array.isArray(p.ingredients) ? p.ingredients : [],
+              drawnIngredients: Array.isArray(p.drawnIngredients) ? p.drawnIngredients : [],
+              usedIngredients: Array.isArray(p.usedIngredients) ? p.usedIngredients : [],
+              previousDrawnManual: Array.isArray(p.previousDrawnManual) ? p.previousDrawnManual : []
+            }))
+          : def.players;
+
+        return {
+          ...def,
+          ...parsed,
+          players,
+          importedMode: Boolean(parsed.importedMode),
+          importedPool: Array.isArray(parsed.importedPool) ? parsed.importedPool : [],
+          shoppingCheckedKeys: Array.isArray(parsed.shoppingCheckedKeys) ? parsed.shoppingCheckedKeys : [],
+          timer: {
+            ...def.timer,
+            ...(parsed.timer || {})
+          },
+          voting: {
+            ...def.voting,
+            ...(parsed.voting || {})
+          },
+          reveal: {
+            ...def.reveal,
+            ...(parsed.reveal || {})
+          }
+        };
+      } catch (err) {
+        return createDefaultState();
+      }
+    }
+
+    function loadImportedList() {
+      try {
+        const raw = localStorage.getItem(IMPORT_LIST_KEY);
+        if (!raw) return createDefaultImportedList();
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : createDefaultImportedList();
+      } catch (err) {
+        return createDefaultImportedList();
+      }
+    }
+
+    function persistState() {
+      try {
+        gameState.updatedAt = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+        updateFooterSaveInfo();
+      } catch (err) {
+        showToast("Attenzione: impossibile salvare su localStorage.", "error");
+      }
+    }
+
+    function persistImportedList() {
+      try {
+        localStorage.setItem(IMPORT_LIST_KEY, JSON.stringify(importedShoppingList));
+        updateFooterSaveInfo();
+      } catch (err) {
+        showToast("Attenzione: impossibile salvare la lista importata.", "error");
+      }
+    }
+
+    function hasSavedGameData() {
+      const hasIngredients = gameState.players.some(p => Array.isArray(p.ingredients) && p.ingredients.length > 0);
+      return hasIngredients || ["import-players", "shopping", "draw", "timer", "voting", "reveal"].includes(gameState.screen);
+    }
+
+    function getAllInsertedIngredientsCount() {
+      return gameState.players.reduce((sum, p) => sum + (p.ingredients ? p.ingredients.length : 0), 0);
+    }
+
+    function getRequiredTotalIngredientsCount() {
+      return gameState.players.length * gameState.ingredientsPerPlayer;
+    }
+
+    function getMinDrawnPerPlayer() {
+      return 5;
+    }
+
+    function formatTimestamp(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      return d.toLocaleString("it-IT", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function updateFooterSaveInfo() {
+      const el = document.getElementById("footer-save-info");
+      if (!el) return;
+      const plat = detectPlatformLabel();
+      el.textContent = gameState.updatedAt
+        ? `${plat} · Salvato ${formatTimestamp(gameState.updatedAt)}`
+        : `${plat} · Salvataggio locale attivo`;
+    }
+
+    function normalizeIngredientName(str) {
+      if (!str || typeof str !== "string") return "";
+      return str
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[’'`´]/g, "'")
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function cleanDisplayName(str) {
+      if (!str || typeof str !== "string") return "";
+      return str.replace(/\s+/g, " ").trim();
+    }
+
+    function validateNewIngredient(rawName, playerIndex) {
+      const cleaned = cleanDisplayName(rawName);
+      if (!cleaned) {
+        return { ok: false, error: "Inserisci il nome di un ingrediente prima di aggiungerlo." };
+      }
+      if (cleaned.length < 2) {
+        return { ok: false, error: "Il nome dell'ingrediente deve contenere almeno 2 caratteri." };
+      }
+
+      const norm = normalizeIngredientName(cleaned);
+      const targetPlayer = gameState.players[playerIndex];
+
+      const ownDup = (targetPlayer.ingredients || []).some(
+        item => normalizeIngredientName(item) === norm
+      );
+      if (ownDup) {
+        return {
+          ok: false,
+          error: `"${cleaned}" è già stato scelto da te. Inserisci un nuovo ingrediente: ogni ingrediente può essere scelto una volta sola.`
+        };
+      }
+
+      for (let i = 0; i < gameState.players.length; i++) {
+        if (i === playerIndex) continue;
+        const otherPlayer = gameState.players[i];
+        const otherDup = (otherPlayer.ingredients || []).some(
+          item => normalizeIngredientName(item) === norm
+        );
+        if (otherDup) {
+          return {
+            ok: false,
+            error: `"${cleaned}" è già stato scelto da ${otherPlayer.name}. Inserisci un nuovo ingrediente perché è già stato scelto.`
+          };
+        }
+      }
+
+      return { ok: true, cleanName: cleaned };
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+
+      const palette = {
+        info: "border-sky-300/35 bg-slate-900/95 text-sky-100",
+        success: "border-emerald-400/40 bg-emerald-950/95 text-emerald-100",
+        error: "border-rose-400/45 bg-rose-950/95 text-rose-100"
+      };
+
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-md transition-all duration-300 ${palette[type] || palette.info}`;
+      toast.textContent = message;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function goToScreen(screenName) {
+      gameState.screen = screenName;
+      if (screenName !== "timer" && timerIntervalId) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+        gameState.timer.running = false;
+      }
+      persistState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderHeaderSlot() {
+      const slot = document.getElementById("header-status-slot");
+      if (!slot) return;
+
+      const screenLabels = {
+        home: "Menu",
+        credits: "Crediti",
+        setup: "Modalità",
+        rules: "Regole",
+        entry: "Giocatori & Ingredienti",
+        "import-players": "Importa · Giocatori & Ingredienti",
+        shopping: gameState.importedMode ? "Importa · Lista Spesa" : "Lista Spesa",
+        draw: "Estrazione Cloche",
+        timer: "Timer Cucina",
+        voting: "Valutazioni",
+        reveal: "Classifica & Vincitore"
+      };
+
+      let html = `<span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-400/10 border border-sky-300/20 text-ice-200">${screenLabels[gameState.screen] || ""}</span>`;
+
+      if (hasSavedGameData() && gameState.screen !== "shopping") {
+        html += `
+          <button
+            type="button"
+            onclick="goToScreen('shopping')"
+            class="px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-semibold bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 hover:bg-emerald-400/25 transition cursor-pointer"
+          >
+            Lista Spesa
+          </button>
+        `;
+      }
+      slot.innerHTML = html;
+    }
+
+    function renderHomeScreen() {
+      const savedExists = hasSavedGameData();
+      const totalIng = getAllInsertedIngredientsCount();
+
+      return `
+        <section class="screen-view flex flex-col items-center text-center py-6 sm:py-10">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-subcard text-xs font-semibold text-ice-300 mb-6">
+            <span class="w-2 h-2 rounded-full bg-sky-300 animate-pulse"></span>
+            <span>SFIDA CULINARIA CONDIVISA</span>
+          </div>
+
+          <h1 class="ice-metal-title text-4xl sm:text-6xl md:text-7xl font-black leading-none select-none">
+            MYSTERY<br/>CUISINES
+          </h1>
+          <p class="ice-subtitle text-sm sm:text-lg font-bold text-ice-200/90 mt-4 uppercase">
+            PARTY GAME
+          </p>
+
+          <p class="max-w-lg text-sm sm:text-base text-slate-300/90 mt-6 leading-relaxed">
+            Scegli ingredienti unici, affronta l'estrazione sotto la cloche, cucina con la tua squadra o in solitaria e vota in segreto su <strong class="text-white">Aspetto</strong>, <strong class="text-white">Fantasia</strong> e <strong class="text-white">Gusto</strong>.
+          </p>
+
+          <div class="mt-9 w-full max-w-sm flex flex-col gap-3">
+            <button
+              type="button"
+              onclick="goToScreen('setup')"
+              class="btn-ice w-full py-4 px-6 rounded-2xl text-base sm:text-lg font-extrabold tracking-wide uppercase cursor-pointer"
+            >
+              GIOCA
+            </button>
+
+            <button
+              type="button"
+              onclick="goToScreen('credits')"
+              class="w-full py-2.5 px-5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-sky-200/15 hover:border-sky-300/35 text-slate-300 hover:text-ice-100 font-semibold text-xs sm:text-sm tracking-wide transition cursor-pointer"
+            >
+              Crediti
+            </button>
+
+            ${savedExists ? `
+              <button
+                type="button"
+                onclick="goToScreen('shopping')"
+                class="w-full py-3.5 px-5 mt-1 rounded-2xl glass-panel border-emerald-300/35 text-emerald-200 hover:border-emerald-300/60 hover:text-white font-semibold text-sm flex items-center justify-between gap-2 transition cursor-pointer"
+              >
+                <span>Riprendi partita / Lista spesa salvata</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-emerald-400/20 text-emerald-200 text-xs font-bold">
+                  ${totalIng} ingr.
+                </span>
+              </button>
+            ` : ""}
+          </div>
+
+          <div class="mt-10 grid grid-cols-3 gap-2.5 sm:gap-4 w-full max-w-xl text-left">
+            <div class="glass-subcard rounded-2xl p-3.5">
+              <div class="text-ice-300 font-bold text-xs sm:text-sm">50 Suggerimenti</div>
+              <div class="text-slate-400 text-xs mt-1">Autocomplete guidato e controllo unicità.</div>
+            </div>
+            <div class="glass-subcard rounded-2xl p-3.5">
+              <div class="text-ice-300 font-bold text-xs sm:text-sm">Min. 5 Estratti</div>
+              <div class="text-slate-400 text-xs mt-1">Almeno 3 obbligatori + 1 pt bonus extra.</div>
+            </div>
+            <div class="glass-subcard rounded-2xl p-3.5">
+              <div class="text-ice-300 font-bold text-xs sm:text-sm">Voto Segreto</div>
+              <div class="text-slate-400 text-xs mt-1">Passaggio dispositivo con suspense finale.</div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderCreditsScreen() {
+      return `
+        <section class="screen-view glass-panel rounded-3xl p-5 sm:p-8 space-y-6">
+          <div class="border-b border-sky-200/10 pb-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Riconoscimenti & Piattaforme</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Crediti</h2>
+          </div>
+
+          <div class="space-y-4">
+            <div class="glass-subcard rounded-2xl p-5 sm:p-6 space-y-3">
+              <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+                Idea di <strong class="text-ice-200 font-extrabold">Francesco Angiolella</strong> e <strong class="text-ice-200 font-extrabold">Chiara Tampellini</strong>.
+              </p>
+              <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+                Messo appunto da <strong class="text-ice-200 font-extrabold">Francesco Angiolella</strong> <span class="inline-flex items-center px-2.5 py-0.5 ml-1 rounded-lg text-xs font-extrabold bg-sky-400/15 border border-sky-300/30 text-ice-200">Ai Based</span>.
+              </p>
+            </div>
+
+            <div class="glass-subcard rounded-2xl p-4 sm:p-5 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Ottimizzazione Web App</div>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Progettato e ottimizzato come Web App responsiva e installabile su <strong class="text-white">iOS</strong> (iPhone / iPad), <strong class="text-white">Android</strong>, <strong class="text-white">Windows</strong> e <strong class="text-white">macOS</strong> con salvataggio locale automatico.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <button
+              type="button"
+              onclick="goToScreen('home')"
+              class="w-full sm:w-auto px-5 py-3.5 min-h-[44px] rounded-2xl glass-subcard text-slate-300 hover:text-white text-sm font-semibold transition cursor-pointer"
+            >
+              ← Torna alla Home
+            </button>
+            <button
+              type="button"
+              onclick="goToScreen('setup')"
+              class="btn-ice w-full sm:w-auto px-7 py-3.5 min-h-[44px] rounded-2xl text-sm font-extrabold uppercase tracking-wide cursor-pointer"
+            >
+              Vai a Gioca →
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSetupScreen() {
+      const savedExists = hasSavedGameData();
+      const checkedCount = importedShoppingList.filter(i => i.checked).length;
+
+      return `
+        <section class="screen-view space-y-6">
+          <div class="glass-panel rounded-3xl p-5 sm:p-7">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+              <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Modalità di Avvio</h2>
+                <p class="text-sm text-slate-300 mt-1">Inizia una nuova partita oppure gestisci e importa una lista ingredienti salvata.</p>
+              </div>
+              ${savedExists ? `
+                <button
+                  type="button"
+                  onclick="goToScreen('shopping')"
+                  class="px-4 py-2.5 rounded-xl bg-emerald-400/15 border border-emerald-300/35 text-emerald-200 hover:bg-emerald-400/25 text-xs sm:text-sm font-semibold transition shrink-0 cursor-pointer"
+                >
+                  Lista spesa salvata (${getAllInsertedIngredientsCount()})
+                </button>
+              ` : ""}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <button
+                type="button"
+                onclick="startNewGameFlow()"
+                class="group text-left p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-sky-400/20 to-indigo-500/10 border border-sky-300/35 hover:border-sky-300/70 transition cursor-pointer flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-sky-400/20 text-sky-200 mb-3 font-extrabold text-lg">
+                    +
+                  </div>
+                  <h3 class="text-xl font-extrabold text-white group-hover:text-ice-200 transition">NUOVA PARTITA</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                    Leggi le regole, imposta giocatori e numero di ingredienti a testa, poi inserisci gli ingredienti unici o usa Ingredienti casuali.
+                  </p>
+                </div>
+                <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Vai alle regole →</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="toggleImportPanel()"
+                class="group text-left p-5 sm:p-6 rounded-2xl glass-subcard hover:border-sky-300/45 transition cursor-pointer flex flex-col justify-between gap-4"
+              >
+                <div>
+                  <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-indigo-400/15 text-indigo-200 mb-3 font-extrabold text-lg">
+                    ↓
+                  </div>
+                  <h3 class="text-xl font-extrabold text-white group-hover:text-ice-200 transition">IMPORTA INGREDIENTI</h3>
+                  <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+                    Carica la lista ingredienti, inserisci i giocatori e vai alla Lista della Spesa con inserimento manuale degli ingredienti estratti in precedenza.
+                  </p>
+                </div>
+                <span class="text-xs font-bold uppercase tracking-wider text-ice-300">
+                  ${importedShoppingList.length} in archivio (${checkedCount} spuntati)
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div id="import-shopping-panel" class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sky-200/10 pb-4">
+              <div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-white">Archivio Ingredienti & Importazione</h3>
+                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                  Prepara o modifica gli ingredienti salvati in <code class="text-ice-300">localStorage</code>, poi procedi all'inserimento giocatori.
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="importListIntoGame()"
+                class="btn-ice px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold uppercase tracking-wide shrink-0 cursor-pointer"
+              >
+                Inserisci Giocatori →
+              </button>
+            </div>
+
+            <div class="relative">
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  id="import-new-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Aggiungi ingrediente alla lista (es. Salmone, Carciofi...)"
+                  oninput="renderImportSuggestions(this.value)"
+                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); addImportedItem(); }"
+                  class="flex-1 px-4 py-3 rounded-xl bg-night-950/90 border border-sky-200/20 text-white placeholder-slate-500 focus:outline-none focus:border-sky-300"
+                />
+                <button
+                  type="button"
+                  onclick="addImportedItem()"
+                  class="px-5 py-3 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/35 text-ice-100 font-bold text-sm transition cursor-pointer"
+                >
+                  Aggiungi
+                </button>
+              </div>
+              <div id="import-suggestions-box" class="mt-2"></div>
+            </div>
+
+            <div id="import-items-list" class="space-y-2 max-h-80 overflow-y-auto pr-1">
+              ${renderImportedItemsHtml()}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function startNewGameFlow() {
+      gameState = createDefaultState();
+      gameState.screen = "rules";
+      persistState();
+      renderApp();
+    }
+
+    function toggleImportPanel() {
+      const panel = document.getElementById("import-shopping-panel");
+      if (panel) {
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        const input = document.getElementById("import-new-input");
+        if (input) input.focus();
+      }
+    }
+
+    function renderImportSuggestions(query) {
+      const box = document.getElementById("import-suggestions-box");
+      if (!box) return;
+      const q = normalizeIngredientName(query);
+      if (!q) {
+        box.innerHTML = "";
+        return;
+      }
+      const matches = INGREDIENTS_CATALOG.filter(
+        item => normalizeIngredientName(item.name).includes(q) || normalizeIngredientName(item.category).includes(q)
+      ).slice(0, 5);
+
+      if (!matches.length) {
+        box.innerHTML = "";
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="p-2 rounded-2xl glass-subcard border-sky-300/25 space-y-1">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 px-2">Suggerimenti catalogo</div>
+          ${matches.map(m => `
+            <button
+              type="button"
+              onclick="selectImportSuggestion('${escapeHtmlAttr(m.name)}', '${escapeHtmlAttr(m.category)}')"
+              class="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-400/15 flex items-center justify-between gap-2 transition cursor-pointer"
+            >
+              <div>
+                <div class="text-sm font-semibold text-white">${escapeHtml(m.name)}</div>
+                <div class="text-xs text-slate-400">${escapeHtml(m.note)}</div>
+              </div>
+              <span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-400/10 text-ice-300 shrink-0">${escapeHtml(m.category)}</span>
+            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function selectImportSuggestion(name, category) {
+      const input = document.getElementById("import-new-input");
+      if (input) input.value = "";
+      const box = document.getElementById("import-suggestions-box");
+      if (box) box.innerHTML = "";
+      addImportedItem(name, category);
+    }
+
+    function addImportedItem(forcedName = null, forcedCategory = null) {
+      const input = document.getElementById("import-new-input");
+      const raw = forcedName !== null ? forcedName : (input ? input.value : "");
+      const cleaned = cleanDisplayName(raw);
+      if (!cleaned) {
+        showToast("Scrivi o seleziona un ingrediente da aggiungere.", "error");
+        return;
+      }
+      const norm = normalizeIngredientName(cleaned);
+      const exists = importedShoppingList.some(it => normalizeIngredientName(it.name) === norm);
+      if (exists) {
+        showToast(`"${cleaned}" è già presente nella lista salvata.`, "error");
+        return;
+      }
+
+      const catalogMatch = INGREDIENTS_CATALOG.find(c => normalizeIngredientName(c.name) === norm);
+      importedShoppingList.unshift({
+        id: `imp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        name: cleaned,
+        category: forcedCategory || (catalogMatch ? catalogMatch.category : "Dispensa"),
+        checked: false
+      });
+      persistImportedList();
+
+      if (input && forcedName === null) input.value = "";
+      const box = document.getElementById("import-suggestions-box");
+      if (box) box.innerHTML = "";
+
+      const listEl = document.getElementById("import-items-list");
+      if (listEl) listEl.innerHTML = renderImportedItemsHtml();
+      showToast(`Aggiunto "${cleaned}" alla lista.`, "success");
+    }
+
+    function toggleImportedItemCheck(id) {
+      const target = importedShoppingList.find(it => it.id === id);
+      if (!target) return;
+      target.checked = !target.checked;
+      persistImportedList();
+      const listEl = document.getElementById("import-items-list");
+      if (listEl) listEl.innerHTML = renderImportedItemsHtml();
+    }
+
+    function editImportedItem(id) {
+      const target = importedShoppingList.find(it => it.id === id);
+      if (!target) return;
+      const row = document.getElementById(`imp-row-${id}`);
+      if (!row) return;
+      row.innerHTML = `
+        <div class="flex items-center gap-2 w-full">
+          <input
+            id="imp-edit-input-${id}"
+            type="text"
+            value="${escapeHtmlAttr(target.name)}"
+            onkeydown="if(event.key==='Enter'){ saveImportedItemEdit('${id}'); }"
+            class="flex-1 px-3 py-1.5 rounded-lg bg-night-950 border border-sky-300/40 text-white focus:outline-none"
+          />
+          <button type="button" onclick="saveImportedItemEdit('${id}')" class="px-3 py-1.5 rounded-lg bg-emerald-400/20 text-emerald-200 text-xs font-bold cursor-pointer">Salva</button>
+          <button type="button" onclick="refreshImportedListDom()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs cursor-pointer">Annulla</button>
+        </div>
+      `;
+      const inp = document.getElementById(`imp-edit-input-${id}`);
+      if (inp) inp.focus();
+    }
+
+    function saveImportedItemEdit(id) {
+      const inp = document.getElementById(`imp-edit-input-${id}`);
+      if (!inp) return;
+      const cleaned = cleanDisplayName(inp.value);
+      if (cleaned.length < 2) {
+        showToast("Inserisci un nome valido (almeno 2 caratteri).", "error");
+        return;
+      }
+      const norm = normalizeIngredientName(cleaned);
+      const duplicate = importedShoppingList.some(it => it.id !== id && normalizeIngredientName(it.name) === norm);
+      if (duplicate) {
+        showToast(`"${cleaned}" è già presente nella lista.`, "error");
+        return;
+      }
+      const target = importedShoppingList.find(it => it.id === id);
+      if (target) {
+        target.name = cleaned;
+        persistImportedList();
+        refreshImportedListDom();
+        showToast("Ingrediente aggiornato.", "success");
+      }
+    }
+
+    function deleteImportedItem(id) {
+      importedShoppingList = importedShoppingList.filter(it => it.id !== id);
+      persistImportedList();
+      refreshImportedListDom();
+      showToast("Ingrediente rimosso.", "info");
+    }
+
+    function refreshImportedListDom() {
+      const listEl = document.getElementById("import-items-list");
+      if (listEl) listEl.innerHTML = renderImportedItemsHtml();
+    }
+
+    function renderImportedItemsHtml() {
+      if (!importedShoppingList.length) {
+        return `<div class="text-center py-8 text-sm text-slate-400">Nessun ingrediente in archivio. Aggiungine uno qui sopra.</div>`;
+      }
+
+      return importedShoppingList.map(item => `
+        <div id="imp-row-${item.id}" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl glass-subcard">
+          <button
+            type="button"
+            onclick="toggleImportedItemCheck('${item.id}')"
+            class="flex items-center gap-3 text-left flex-1 min-w-0 cursor-pointer"
+          >
+            <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+              item.checked
+                ? "bg-emerald-400/25 border-emerald-300 text-emerald-200"
+                : "border-slate-500 text-transparent"
+            }">
+              ✓
+            </span>
+            <span class="truncate text-sm font-medium ${item.checked ? "line-through text-slate-500" : "text-white"}">
+              ${escapeHtml(item.name)}
+            </span>
+            <span class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-md bg-sky-400/10 text-ice-300 shrink-0">
+              ${escapeHtml(item.category || "Dispensa")}
+            </span>
+          </button>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onclick="editImportedItem('${item.id}')"
+              class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-300 cursor-pointer"
+            >
+              Modifica
+            </button>
+            <button
+              type="button"
+              onclick="deleteImportedItem('${item.id}')"
+              class="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-xs text-rose-300 cursor-pointer"
+            >
+              Elimina
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function importListIntoGame() {
+      if (!importedShoppingList.length) {
+        showToast("La lista importata è vuota.", "error");
+        return;
+      }
+
+      const uniqueNames = [];
+      const seen = new Set();
+      for (const item of importedShoppingList) {
+        const norm = normalizeIngredientName(item.name);
+        if (!norm || seen.has(norm)) continue;
+        seen.add(norm);
+        uniqueNames.push(cleanDisplayName(item.name));
+      }
+
+      const playerCount = Math.max(2, gameState.players.length);
+      const perPlayer = Math.max(1, Math.min(uniqueNames.length, Math.floor(uniqueNames.length / playerCount) || 1));
+      const newPlayers = Array.from({ length: playerCount }, (_, idx) => ({
+        id: `p_imp_${Date.now()}_${idx}`,
+        name: gameState.players[idx]?.name || `Giocatore ${idx + 1}`,
+        ingredients: [],
+        drawnIngredients: [],
+        usedIngredients: [],
+        previousDrawnManual: []
+      }));
+
+      gameState.players = newPlayers;
+      gameState.ingredientsPerPlayer = perPlayer;
+      gameState.activeEntryPlayerIndex = 0;
+      gameState.importedPool = uniqueNames;
+      gameState.importedMode = true;
+      gameState.shoppingCheckedKeys = [];
+      gameState.clocheLifted = false;
+      gameState.timer = {
+        totalSeconds: 15 * 60,
+        remainingSeconds: 15 * 60,
+        running: false
+      };
+      gameState.voting = {
+        voterIndex: 0,
+        handoffReady: false,
+        votesByVoter: {}
+      };
+      gameState.reveal = { revealedCount: 0 };
+      gameState.screen = "import-players";
+      persistState();
+      showToast(`Importati ${uniqueNames.length} ingredienti! Inserisci giocatori e scegli gli ingredienti per ciascuno.`, "success");
+      renderApp();
+    }
+
+    function renderRulesScreen() {
+      return `
+        <section class="screen-view glass-panel rounded-3xl p-5 sm:p-8 space-y-6">
+          <div class="border-b border-sky-200/10 pb-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Prima di iniziare</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Regole del Gioco</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div class="glass-subcard rounded-2xl p-4 space-y-1.5">
+              <div class="font-bold text-ice-200 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-400/20 text-sky-200 text-xs flex items-center justify-center font-extrabold">1</span>
+                Ingredienti Unici & Estrazione Casuale
+              </div>
+              <p class="text-slate-300 leading-relaxed">
+                Ogni ingrediente può essere scelto <strong>una volta sola</strong> in tutta la partita. Gli ingredienti vengono poi estratti in modo casuale sotto la cloche.
+              </p>
+            </div>
+
+            <div class="glass-subcard rounded-2xl p-4 space-y-1.5">
+              <div class="font-bold text-ice-200 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-400/20 text-sky-200 text-xs flex items-center justify-center font-extrabold">2</span>
+                Vincolo Minimo 5 Estratti per Giocatore
+              </div>
+              <p class="text-slate-300 leading-relaxed">
+                Scegli quanti ingredienti inserire a testa, con il vincolo che ci siano <strong>almeno 5 ingredienti estratti per giocatore</strong>.
+              </p>
+            </div>
+
+            <div class="glass-subcard rounded-2xl p-4 space-y-1.5">
+              <div class="font-bold text-ice-200 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-400/20 text-sky-200 text-xs flex items-center justify-center font-extrabold">3</span>
+                Almeno 3 Obbligatori + Bonus Extra
+              </div>
+              <p class="text-slate-300 leading-relaxed">
+                Ogni giocatore deve usare <strong>almeno 3 ingredienti</strong> tra quelli estratti e guadagna <strong>+1 punto extra</strong> per ogni ingrediente usato <strong>oltre i 3 obbligatori</strong>.
+              </p>
+            </div>
+
+            <div class="glass-subcard rounded-2xl p-4 space-y-1.5">
+              <div class="font-bold text-ice-200 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-400/20 text-sky-200 text-xs flex items-center justify-center font-extrabold">4</span>
+                Cucina, Voto Segreto & Suspense
+              </div>
+              <p class="text-slate-300 leading-relaxed">
+                Dopo aver cucinato, il dispositivo passa di mano per la <strong>valutazione segreta e anonima</strong> su <strong>Aspetto</strong>, <strong>Fantasia</strong> e <strong>Gusto</strong>, seguita dalla rivelazione con suspense e dal vincitore.
+              </p>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <button
+              type="button"
+              onclick="goToScreen('setup')"
+              class="w-full sm:w-auto px-5 py-3.5 rounded-2xl glass-subcard text-slate-300 hover:text-white text-sm font-semibold transition cursor-pointer"
+            >
+              ← Indietro
+            </button>
+            <button
+              type="button"
+              onclick="goToScreen('entry')"
+              class="btn-ice w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-extrabold uppercase tracking-wide cursor-pointer"
+            >
+              AVANTI
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function addRandomIngredientsFromCatalog() {
+      const idx = gameState.activeEntryPlayerIndex;
+      const activePlayer = gameState.players[idx];
+      if (!activePlayer) return;
+
+      const perPlayer = gameState.ingredientsPerPlayer;
+      const missingForPlayer = Math.max(0, perPlayer - (activePlayer.ingredients || []).length);
+      const minTotalRequired = gameState.players.length * getMinDrawnPerPlayer();
+      const currentTotal = getAllInsertedIngredientsCount();
+      const missingForMinPool = Math.max(0, minTotalRequired - currentTotal);
+
+      const countToAdd = Math.max(missingForPlayer, missingForMinPool, 1);
+
+      const usedNormSet = new Set();
+      gameState.players.forEach(p => {
+        (p.ingredients || []).forEach(ing => usedNormSet.add(normalizeIngredientName(ing)));
+      });
+
+      const availableCatalog = shuffleArray(INGREDIENTS_CATALOG).filter(
+        item => !usedNormSet.has(normalizeIngredientName(item.name))
+      );
+
+      if (!availableCatalog.length) {
+        showToast("Tutti i 50 ingredienti della lista sono già stati inseriti.", "info");
+        return;
+      }
+
+      const picks = availableCatalog.slice(0, Math.min(countToAdd, availableCatalog.length));
+      picks.forEach(pick => {
+        activePlayer.ingredients.push(pick.name);
+        const norm = normalizeIngredientName(pick.name);
+        if (!importedShoppingList.some(it => normalizeIngredientName(it.name) === norm)) {
+          importedShoppingList.unshift({
+            id: `imp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            name: pick.name,
+            category: pick.category,
+            checked: false
+          });
+        }
+      });
+      persistImportedList();
+
+      if (activePlayer.ingredients.length >= perPlayer) {
+        const nextIncomplete = gameState.players.findIndex(
+          (p, i) => i > idx && p.ingredients.length < perPlayer
+        );
+        const anyIncomplete = gameState.players.findIndex(
+          p => p.ingredients.length < perPlayer
+        );
+        if (nextIncomplete !== -1) {
+          gameState.activeEntryPlayerIndex = nextIncomplete;
+        } else if (anyIncomplete !== -1) {
+          gameState.activeEntryPlayerIndex = anyIncomplete;
+        }
+      }
+
+      persistState();
+      renderApp();
+      showToast(
+        `Aggiunti ${picks.length} ingredienti casuali dalla lista dei 50: ${picks.map(p => p.name).join(", ")}.`,
+        "success"
+      );
+    }
+
+    function renderEntryScreen() {
+      const playerCount = gameState.players.length;
+      const perPlayer = gameState.ingredientsPerPlayer;
+      const totalInserted = getAllInsertedIngredientsCount();
+      const totalTarget = getRequiredTotalIngredientsCount();
+      const minDrawn = getMinDrawnPerPlayer();
+
+      const minRequiredPool = playerCount * minDrawn;
+      const isPoolConstraintValid = totalTarget >= minRequiredPool;
+
+      const activeIdx = Math.min(Math.max(0, gameState.activeEntryPlayerIndex), playerCount - 1);
+      const activePlayer = gameState.players[activeIdx];
+      const activePlayerCount = activePlayer.ingredients.length;
+
+      const allPlayersComplete =
+        isPoolConstraintValid &&
+        gameState.players.every(p => p.ingredients.length >= perPlayer);
+
+      return `
+        <section class="screen-view space-y-5">
+          <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sky-200/10 pb-4">
+              <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Giocatori & Ingredienti</h2>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                  Imposta il numero di giocatori (da 2 in su) e quanti ingredienti inserire a testa.
+                </p>
+              </div>
+              <div class="px-3.5 py-2 rounded-xl glass-subcard text-xs font-bold text-ice-200">
+                Inseriti: ${totalInserted} / ${totalTarget}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="glass-subcard rounded-2xl p-4">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  Numero Giocatori (min. 2)
+                </label>
+                <div class="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onclick="changePlayerCount(-1)"
+                    ${playerCount <= 2 ? "disabled" : ""}
+                    class="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-35 font-extrabold text-lg cursor-pointer"
+                  >−</button>
+                  <span class="text-2xl font-black text-white">${playerCount}</span>
+                  <button
+                    type="button"
+                    onclick="changePlayerCount(1)"
+                    class="w-11 h-11 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/30 text-ice-100 font-extrabold text-lg cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+
+              <div class="glass-subcard rounded-2xl p-4">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  Ingredienti da inserire a testa
+                </label>
+                <div class="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onclick="changeIngredientsPerPlayer(-1)"
+                    ${perPlayer <= 1 ? "disabled" : ""}
+                    class="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-35 font-extrabold text-lg cursor-pointer"
+                  >−</button>
+                  <span class="text-2xl font-black text-white">${perPlayer}</span>
+                  <button
+                    type="button"
+                    onclick="changeIngredientsPerPlayer(1)"
+                    class="w-11 h-11 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/30 text-ice-100 font-extrabold text-lg cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+            </div>
+
+            ${!isPoolConstraintValid ? `
+              <div class="rounded-2xl p-4 border bg-rose-500/12 border-rose-400/40 text-rose-100 text-xs sm:text-sm font-semibold">
+                Inserisci abbastanza ingredienti (almeno ${minRequiredPool} in totale, cioè almeno ${minDrawn} per giocatore) per proseguire.
+              </div>
+            ` : ""}
+
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+                Nomi Giocatori (clicca per selezionare il turno di inserimento)
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${gameState.players.map((p, idx) => {
+                  const isSelected = idx === activeIdx;
+                  const doneCount = p.ingredients.length;
+                  return `
+                    <div
+                      onclick="selectEntryPlayer(${idx})"
+                      class="p-3 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-2 ${
+                        isSelected
+                          ? "bg-sky-400/15 border-sky-300/60 shadow-lg"
+                          : "glass-subcard hover:border-sky-300/30"
+                      }"
+                    >
+                      <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                        <span class="w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 ${
+                          isSelected ? "bg-sky-300 text-slate-950" : "bg-white/10 text-slate-300"
+                        }">${idx + 1}</span>
+                        <input
+                          type="text"
+                          value="${escapeHtmlAttr(p.name)}"
+                          onclick="event.stopPropagation()"
+                          oninput="updatePlayerName(${idx}, this.value)"
+                          aria-label="Nome Giocatore ${idx + 1}"
+                          class="w-full bg-transparent border-b border-transparent focus:border-sky-300 font-bold text-white focus:outline-none py-0.5"
+                        />
+                      </div>
+                      <span class="text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 ${
+                        doneCount >= perPlayer
+                          ? "bg-emerald-400/20 text-emerald-200"
+                          : "bg-white/10 text-slate-300"
+                      }">
+                        ${doneCount}/${perPlayer}
+                      </span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="rounded-2xl px-4 py-3.5 bg-amber-400/12 border border-amber-300/35 text-amber-100 flex items-center gap-3">
+              <span class="text-lg font-black shrink-0">!</span>
+              <p class="text-xs sm:text-sm font-extrabold tracking-wide">
+                Ogni ingrediente può essere scelto una volta sola.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-white">
+                  Turno di: <span class="text-ice-300">${escapeHtml(activePlayer.name)}</span>
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-400">
+                  Inseriti ${activePlayerCount} su ${perPlayer} richiesti per questo giocatore.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="addRandomIngredientsFromCatalog()"
+                  class="px-3.5 py-2 rounded-xl bg-indigo-400/20 hover:bg-indigo-400/30 border border-indigo-300/40 text-indigo-100 text-xs sm:text-sm font-bold transition cursor-pointer"
+                >
+                  🎲 Ingredienti casuali
+                </button>
+                <button
+                  type="button"
+                  onclick="selectEntryPlayer((${activeIdx} - 1 + ${playerCount}) % ${playerCount})"
+                  class="px-3 py-2 rounded-xl glass-subcard text-xs font-semibold text-slate-200 hover:text-white cursor-pointer"
+                >
+                  ← Prec
+                </button>
+                <button
+                  type="button"
+                  onclick="selectEntryPlayer((${activeIdx} + 1) % ${playerCount})"
+                  class="px-3 py-2 rounded-xl glass-subcard text-xs font-semibold text-slate-200 hover:text-white cursor-pointer"
+                >
+                  Succ →
+                </button>
+              </div>
+            </div>
+
+            <div class="relative">
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  id="ingredient-entry-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Digita un ingrediente o scegli dai 50 suggerimenti..."
+                  oninput="handleIngredientInputChange(this.value)"
+                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); addIngredientForActivePlayer(); }"
+                  class="flex-1 px-4 py-3.5 rounded-xl bg-night-950/90 border border-sky-200/25 text-white placeholder-slate-500 focus:outline-none focus:border-sky-300"
+                />
+                <button
+                  type="button"
+                  onclick="addIngredientForActivePlayer()"
+                  class="btn-ice px-6 py-3.5 rounded-xl text-sm font-extrabold uppercase tracking-wide cursor-pointer shrink-0"
+                >
+                  Aggiungi
+                </button>
+              </div>
+
+              <div id="ingredient-error-box" class="mt-2.5"></div>
+              <div id="ingredient-autocomplete-box" class="mt-2"></div>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                Ingredienti scelti da ${escapeHtml(activePlayer.name)}
+              </div>
+              ${activePlayer.ingredients.length ? `
+                <div class="flex flex-wrap gap-2">
+                  ${activePlayer.ingredients.map((ing, ingIdx) => `
+                    <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-400/15 border border-sky-300/30 text-sm font-semibold text-ice-100">
+                      <span>${escapeHtml(ing)}</span>
+                      <button
+                        type="button"
+                        onclick="removePlayerIngredient(${activeIdx}, ${ingIdx})"
+                        class="text-sky-200/70 hover:text-rose-300 font-bold text-xs cursor-pointer"
+                        title="Rimuovi ingrediente"
+                      >✕</button>
+                    </span>
+                  `).join("")}
+                </div>
+              ` : `
+                <p class="text-xs sm:text-sm text-slate-500 italic">Nessun ingrediente ancora inserito per ${escapeHtml(activePlayer.name)}.</p>
+              `}
+            </div>
+
+            <details class="glass-subcard rounded-2xl p-4">
+              <summary class="text-xs sm:text-sm font-bold text-ice-200 cursor-pointer select-none">
+                Sfoglia tutti i 50 ingredienti consigliati per categoria (clicca per aggiungere)
+              </summary>
+              <div class="mt-3 space-y-3 max-h-64 overflow-y-auto pr-1">
+                ${renderFullCatalogQuickPick()}
+              </div>
+            </details>
+
+            <div class="pt-3 border-t border-sky-200/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <button
+                type="button"
+                onclick="goToScreen('rules')"
+                class="w-full sm:w-auto px-5 py-3 rounded-xl glass-subcard text-slate-300 hover:text-white text-sm font-semibold cursor-pointer"
+              >
+                ← Regole
+              </button>
+
+              <button
+                type="button"
+                onclick="completeIngredientsEntry()"
+                ${!allPlayersComplete ? "disabled" : ""}
+                class="btn-ice w-full sm:w-auto px-7 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold uppercase tracking-wide cursor-pointer"
+              >
+                Vai all'Estrazione →
+              </button>
+            </div>
+            ${!allPlayersComplete ? `
+              <p class="text-xs text-slate-400 text-right">
+                ${!isPoolConstraintValid
+                  ? `Completa prima il vincolo minimo di ${minRequiredPool} ingredienti totali (almeno 5 per giocatore).`
+                  : `Ogni giocatore deve inserire almeno ${perPlayer} ingredienti unici per proseguire.`}
+              </p>
+            ` : ""}
+          </div>
+        </section>
+      `;
+    }
+
+    function changePlayerCount(delta) {
+      const next = gameState.players.length + delta;
+      if (next < 2) return;
+      if (delta > 0) {
+        for (let i = 0; i < delta; i++) {
+          const idx = gameState.players.length;
+          gameState.players.push({
+            id: `p_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+            name: `Giocatore ${idx + 1}`,
+            ingredients: [],
+            drawnIngredients: [],
+            usedIngredients: [],
+            previousDrawnManual: []
+          });
+        }
+      } else {
+        gameState.players.splice(next);
+        if (gameState.activeEntryPlayerIndex >= next) {
+          gameState.activeEntryPlayerIndex = next - 1;
+        }
+      }
+      persistState();
+      renderApp();
+    }
+
+    function changeIngredientsPerPlayer(delta) {
+      const next = gameState.ingredientsPerPlayer + delta;
+      if (next < 1) return;
+      gameState.ingredientsPerPlayer = next;
+      persistState();
+      renderApp();
+    }
+
+    function updatePlayerName(idx, val) {
+      if (!gameState.players[idx]) return;
+      gameState.players[idx].name = val;
+      persistState();
+    }
+
+    function selectEntryPlayer(idx) {
+      gameState.activeEntryPlayerIndex = idx;
+      persistState();
+      renderApp();
+      setTimeout(() => {
+        const inp = document.getElementById("ingredient-entry-input");
+        if (inp) inp.focus();
+      }, 40);
+    }
+
+    function handleIngredientInputChange(value) {
+      const errBox = document.getElementById("ingredient-error-box");
+      if (errBox) errBox.innerHTML = "";
+
+      const autoBox = document.getElementById("ingredient-autocomplete-box");
+      if (!autoBox) return;
+
+      const normQuery = normalizeIngredientName(value);
+      if (!normQuery) {
+        autoBox.innerHTML = "";
+        return;
+      }
+
+      const matches = INGREDIENTS_CATALOG.filter(item =>
+        normalizeIngredientName(item.name).includes(normQuery) ||
+        normalizeIngredientName(item.category).includes(normQuery) ||
+        normalizeIngredientName(item.note).includes(normQuery)
+      ).slice(0, 6);
+
+      if (!matches.length) {
+        autoBox.innerHTML = `
+          <div class="px-3.5 py-2 rounded-xl glass-subcard text-xs text-slate-400">
+            Nessun ingrediente del catalogo corrisponde a "<strong>${escapeHtml(value)}</strong>" — puoi comunque aggiungerlo come ingrediente personalizzato.
+          </div>
+        `;
+        return;
+      }
+
+      const activePlayer = gameState.players[gameState.activeEntryPlayerIndex];
+      autoBox.innerHTML = `
+        <div class="p-2 rounded-2xl glass-panel border-sky-300/30 space-y-1 shadow-xl">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-ice-300 px-2.5 py-1">
+            Suggerimenti (clicca per inserire)
+          </div>
+          ${matches.map(m => {
+            const normItem = normalizeIngredientName(m.name);
+            const alreadyMine = (activePlayer.ingredients || []).some(x => normalizeIngredientName(x) === normItem);
+            const takenByOther = gameState.players.some((p, pIdx) =>
+              pIdx !== gameState.activeEntryPlayerIndex &&
+              (p.ingredients || []).some(x => normalizeIngredientName(x) === normItem)
+            );
+            const statusBadge = alreadyMine
+              ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200 font-semibold">Già tuo</span>`
+              : takenByOther
+              ? `<span class="text-[11px] px-2 py-0.5 rounded-md bg-rose-400/20 text-rose-200 font-semibold">Già scelto</span>`
+              : `<span class="text-[11px] px-2 py-0.5 rounded-md bg-sky-400/15 text-ice-200 font-semibold">${escapeHtml(m.category)}</span>`;
+
+            return `
+              <button
+                type="button"
+                onclick="addIngredientForActivePlayer('${escapeHtmlAttr(m.name)}')"
+                class="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-400/15 flex items-center justify-between gap-3 transition cursor-pointer"
+              >
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white truncate">${escapeHtml(m.name)}</div>
+                  <div class="text-xs text-slate-400 truncate">${escapeHtml(m.note)}</div>
+                </div>
+                ${statusBadge}
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderFullCatalogQuickPick() {
+      const categories = [
+        "Verdure e ortaggi",
+        "Legumi, cereali e derivati",
+        "Formaggi e latticini",
+        "Carne, pesce e uova",
+        "Frutta e frutta secca",
+        "Erbe, spezie e dispensa"
+      ];
+
+      return categories.map(cat => {
+        const items = INGREDIENTS_CATALOG.filter(i => i.category === cat);
+        return `
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mb-1.5">${escapeHtml(cat)}</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${items.map(it => {
+                const norm = normalizeIngredientName(it.name);
+                const isUsedAnywhere = gameState.players.some(p =>
+                  (p.ingredients || []).some(x => normalizeIngredientName(x) === norm)
+                );
+                return `
+                  <button
+                    type="button"
+                    onclick="addIngredientForActivePlayer('${escapeHtmlAttr(it.name)}')"
+                    title="${escapeHtmlAttr(it.note)}"
+                    class="px-2.5 py-1 rounded-lg text-xs font-medium border transition cursor-pointer ${
+                      isUsedAnywhere
+                        ? "bg-slate-800/70 border-slate-700 text-slate-500"
+                        : "bg-white/5 hover:bg-sky-400/20 border-sky-200/15 text-slate-200 hover:text-white"
+                    }"
+                  >
+                    ${escapeHtml(it.name)}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addIngredientForActivePlayer(forcedName = null) {
+      const input = document.getElementById("ingredient-entry-input");
+      const errBox = document.getElementById("ingredient-error-box");
+      const rawValue = forcedName !== null ? forcedName : (input ? input.value : "");
+      const idx = gameState.activeEntryPlayerIndex;
+
+      const check = validateNewIngredient(rawValue, idx);
+      if (!check.ok) {
+        if (errBox) {
+          errBox.innerHTML = `
+            <div class="px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs sm:text-sm font-semibold">
+              ${escapeHtml(check.error)}
+            </div>
+          `;
+        }
+        showToast(check.error, "error");
+        return;
+      }
+
+      gameState.players[idx].ingredients.push(check.cleanName);
+
+      const norm = normalizeIngredientName(check.cleanName);
+      if (!importedShoppingList.some(it => normalizeIngredientName(it.name) === norm)) {
+        const catMatch = INGREDIENTS_CATALOG.find(c => normalizeIngredientName(c.name) === norm);
+        importedShoppingList.unshift({
+          id: `imp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          name: check.cleanName,
+          category: catMatch ? catMatch.category : "Dispensa",
+          checked: false
+        });
+        persistImportedList();
+      }
+
+      if (gameState.players[idx].ingredients.length >= gameState.ingredientsPerPlayer) {
+        const nextIncomplete = gameState.players.findIndex(
+          (p, i) => i > idx && p.ingredients.length < gameState.ingredientsPerPlayer
+        );
+        const anyIncomplete = gameState.players.findIndex(
+          p => p.ingredients.length < gameState.ingredientsPerPlayer
+        );
+        if (nextIncomplete !== -1) {
+          gameState.activeEntryPlayerIndex = nextIncomplete;
+        } else if (anyIncomplete !== -1) {
+          gameState.activeEntryPlayerIndex = anyIncomplete;
+        }
+      }
+
+      persistState();
+      renderApp();
+      setTimeout(() => {
+        const nextInp = document.getElementById("ingredient-entry-input");
+        if (nextInp) {
+          nextInp.value = "";
+          nextInp.focus();
+        }
+      }, 40);
+    }
+
+    function removePlayerIngredient(playerIdx, ingIdx) {
+      const player = gameState.players[playerIdx];
+      if (!player) return;
+      player.ingredients.splice(ingIdx, 1);
+      persistState();
+      renderApp();
+    }
+
+    function renderImportPlayersScreen() {
+      const playerCount = gameState.players.length;
+      const perPlayer = gameState.ingredientsPerPlayer;
+      const pool = Array.isArray(gameState.importedPool) ? gameState.importedPool : [];
+
+      const activeIdx = Math.min(Math.max(0, gameState.activeEntryPlayerIndex), playerCount - 1);
+      const activePlayer = gameState.players[activeIdx];
+      const activeCount = activePlayer.ingredients.length;
+
+      const allPlayersComplete = gameState.players.every(
+        p => p.ingredients.length >= perPlayer
+      );
+
+      const takenByOthersMap = new Map();
+      gameState.players.forEach((p, idx) => {
+        if (idx === activeIdx) return;
+        (p.ingredients || []).forEach(ing => {
+          takenByOthersMap.set(normalizeIngredientName(ing), p.name);
+        });
+      });
+
+      return `
+        <section class="screen-view space-y-5">
+          <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sky-200/10 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Modalità Importa Ingredienti</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Inserisci Giocatori & Ingredienti</h2>
+                <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                  Imposta i giocatori e inserisci/assegna gli ingredienti per ciascuno, poi vai alla Lista della Spesa.
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="goToScreen('setup')"
+                class="px-3.5 py-2 rounded-xl glass-subcard text-xs font-semibold text-slate-300 hover:text-white cursor-pointer shrink-0"
+              >
+                ← Importa Ingredienti
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="glass-subcard rounded-2xl p-4">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  Numero Giocatori (min. 2)
+                </label>
+                <div class="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onclick="changeImportPlayerCount(-1)"
+                    ${playerCount <= 2 ? "disabled" : ""}
+                    class="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-35 font-extrabold text-lg cursor-pointer"
+                  >−</button>
+                  <span class="text-2xl font-black text-white">${playerCount}</span>
+                  <button
+                    type="button"
+                    onclick="changeImportPlayerCount(1)"
+                    class="w-11 h-11 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/30 text-ice-100 font-extrabold text-lg cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+
+              <div class="glass-subcard rounded-2xl p-4">
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                  Ingredienti per giocatore
+                </label>
+                <div class="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onclick="changeImportPerPlayer(-1)"
+                    ${perPlayer <= 1 ? "disabled" : ""}
+                    class="w-11 h-11 rounded-xl bg-white/10 hover:bg-white/15 disabled:opacity-35 font-extrabold text-lg cursor-pointer"
+                  >−</button>
+                  <span class="text-2xl font-black text-white">${perPlayer}</span>
+                  <button
+                    type="button"
+                    onclick="changeImportPerPlayer(1)"
+                    class="w-11 h-11 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/30 text-ice-100 font-extrabold text-lg cursor-pointer"
+                  >+</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+                Giocatori (clicca per inserire i suoi ingredienti)
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${gameState.players.map((p, idx) => {
+                  const isSelected = idx === activeIdx;
+                  const doneCount = p.ingredients.length;
+                  return `
+                    <div
+                      onclick="selectImportPlayer(${idx})"
+                      class="p-3 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-2 ${
+                        isSelected
+                          ? "bg-sky-400/15 border-sky-300/60 shadow-lg"
+                          : "glass-subcard hover:border-sky-300/30"
+                      }"
+                    >
+                      <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                        <span class="w-7 h-7 rounded-full text-xs font-extrabold flex items-center justify-center shrink-0 ${
+                          isSelected ? "bg-sky-300 text-slate-950" : "bg-white/10 text-slate-300"
+                        }">${idx + 1}</span>
+                        <input
+                          type="text"
+                          value="${escapeHtmlAttr(p.name)}"
+                          onclick="event.stopPropagation()"
+                          oninput="updatePlayerName(${idx}, this.value)"
+                          aria-label="Nome Giocatore ${idx + 1}"
+                          class="w-full bg-transparent border-b border-transparent focus:border-sky-300 font-bold text-white focus:outline-none py-0.5"
+                        />
+                      </div>
+                      <span class="text-xs font-bold px-2.5 py-1 rounded-lg shrink-0 ${
+                        doneCount >= perPlayer
+                          ? "bg-emerald-400/20 text-emerald-200"
+                          : "bg-white/10 text-slate-300"
+                      }">
+                        ${doneCount}/${perPlayer}
+                      </span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 class="text-lg sm:text-xl font-extrabold text-white">
+                  Ingredienti di: <span class="text-ice-300">${escapeHtml(activePlayer.name)}</span>
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-400">
+                  Seleziona dagli ingredienti importati o scrivi un ingrediente per ${escapeHtml(activePlayer.name)} (${activeCount}/${perPlayer}).
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="selectImportPlayer((${activeIdx} - 1 + ${playerCount}) % ${playerCount})"
+                  class="px-3 py-2 rounded-xl glass-subcard text-xs font-semibold text-slate-200 hover:text-white cursor-pointer"
+                >
+                  ← Prec
+                </button>
+                <button
+                  type="button"
+                  onclick="selectImportPlayer((${activeIdx} + 1) % ${playerCount})"
+                  class="px-3 py-2 rounded-xl glass-subcard text-xs font-semibold text-slate-200 hover:text-white cursor-pointer"
+                >
+                  Succ →
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                id="import-player-custom-input"
+                type="text"
+                autocomplete="off"
+                placeholder="Scrivi un ingrediente per ${escapeHtmlAttr(activePlayer.name)}..."
+                onkeydown="if(event.key==='Enter'){ event.preventDefault(); addCustomIngredientForImportPlayer(); }"
+                class="flex-1 px-4 py-3 rounded-xl bg-night-950/90 border border-sky-200/20 text-white placeholder-slate-500 focus:outline-none focus:border-sky-300"
+              />
+              <button
+                type="button"
+                onclick="addCustomIngredientForImportPlayer()"
+                class="px-5 py-3 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/35 text-ice-100 font-bold text-sm transition cursor-pointer"
+              >
+                Aggiungi
+              </button>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                Ingredienti importati (clicca per assegnare/rimuovere)
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${pool.map(ingName => {
+                  const norm = normalizeIngredientName(ingName);
+                  const isMine = (activePlayer.ingredients || []).some(x => normalizeIngredientName(x) === norm);
+                  const otherOwner = takenByOthersMap.get(norm);
+
+                  return `
+                    <button
+                      type="button"
+                      onclick="toggleImportIngredientForActivePlayer('${escapeHtmlAttr(ingName)}')"
+                      class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+                        isMine
+                          ? "bg-sky-300 text-slate-950 border-white shadow"
+                          : otherOwner
+                          ? "bg-slate-800/70 text-slate-500 border-slate-700"
+                          : "bg-white/5 hover:bg-sky-400/20 text-slate-200 border-sky-200/20"
+                      }"
+                    >
+                      ${isMine ? "✓ " : ""}${escapeHtml(ingName)}${otherOwner ? ` (${escapeHtml(otherOwner)})` : ""}
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+                Ingredienti inseriti per ${escapeHtml(activePlayer.name)}
+              </div>
+              ${activePlayer.ingredients.length ? `
+                <div class="flex flex-wrap gap-2">
+                  ${activePlayer.ingredients.map((ing, ingIdx) => `
+                    <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-400/15 border border-sky-300/30 text-sm font-semibold text-ice-100">
+                      <span>${escapeHtml(ing)}</span>
+                      <button
+                        type="button"
+                        onclick="removeImportPlayerIngredient(${activeIdx}, ${ingIdx})"
+                        class="text-sky-200/70 hover:text-rose-300 font-bold text-xs cursor-pointer"
+                      >✕</button>
+                    </span>
+                  `).join("")}
+                </div>
+              ` : `
+                <p class="text-xs sm:text-sm text-slate-500 italic">Nessun ingrediente inserito ancora per ${escapeHtml(activePlayer.name)}.</p>
+              `}
+            </div>
+
+            <div class="pt-3 border-t border-sky-200/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+              <button
+                type="button"
+                onclick="goToScreen('setup')"
+                class="w-full sm:w-auto px-5 py-3 rounded-xl glass-subcard text-slate-300 hover:text-white text-sm font-semibold cursor-pointer"
+              >
+                ← Indietro
+              </button>
+
+              <button
+                type="button"
+                onclick="proceedFromImportPlayersToShopping()"
+                ${!allPlayersComplete ? "disabled" : ""}
+                class="btn-ice w-full sm:w-auto px-8 py-4 rounded-2xl text-sm sm:text-base font-extrabold uppercase tracking-wide cursor-pointer"
+              >
+                Vai alla Lista della Spesa →
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function changeImportPlayerCount(delta) {
+      const next = gameState.players.length + delta;
+      if (next < 2) return;
+      if (delta > 0) {
+        for (let i = 0; i < delta; i++) {
+          const idx = gameState.players.length;
+          gameState.players.push({
+            id: `p_imp_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+            name: `Giocatore ${idx + 1}`,
+            ingredients: [],
+            drawnIngredients: [],
+            usedIngredients: [],
+            previousDrawnManual: []
+          });
+        }
+      } else {
+        gameState.players.splice(next);
+        if (gameState.activeEntryPlayerIndex >= next) {
+          gameState.activeEntryPlayerIndex = next - 1;
+        }
+      }
+      persistState();
+      renderApp();
+    }
+
+    function changeImportPerPlayer(delta) {
+      const next = gameState.ingredientsPerPlayer + delta;
+      if (next < 1) return;
+      gameState.ingredientsPerPlayer = next;
+      persistState();
+      renderApp();
+    }
+
+    function selectImportPlayer(idx) {
+      gameState.activeEntryPlayerIndex = idx;
+      persistState();
+      renderApp();
+    }
+
+    function toggleImportIngredientForActivePlayer(ingName) {
+      const idx = gameState.activeEntryPlayerIndex;
+      const player = gameState.players[idx];
+      if (!player) return;
+
+      const norm = normalizeIngredientName(ingName);
+      const existingIdx = (player.ingredients || []).findIndex(x => normalizeIngredientName(x) === norm);
+
+      if (existingIdx !== -1) {
+        player.ingredients.splice(existingIdx, 1);
+        player.usedIngredients = [...player.ingredients];
+        persistState();
+        renderApp();
+        return;
+      }
+
+      const takenByOther = gameState.players.some((p, pIdx) =>
+        pIdx !== idx && (p.ingredients || []).some(x => normalizeIngredientName(x) === norm)
+      );
+      if (takenByOther) {
+        showToast(`"${ingName}" è già assegnato a un altro giocatore.`, "error");
+        return;
+      }
+
+      player.ingredients.push(ingName);
+      player.usedIngredients = [...player.ingredients];
+
+      if (player.ingredients.length >= gameState.ingredientsPerPlayer) {
+        const nextIncomplete = gameState.players.findIndex(
+          (p, i) => i > idx && p.ingredients.length < gameState.ingredientsPerPlayer
+        );
+        const anyIncomplete = gameState.players.findIndex(
+          p => p.ingredients.length < gameState.ingredientsPerPlayer
+        );
+        if (nextIncomplete !== -1) {
+          gameState.activeEntryPlayerIndex = nextIncomplete;
+        } else if (anyIncomplete !== -1) {
+          gameState.activeEntryPlayerIndex = anyIncomplete;
+        }
+      }
+
+      persistState();
+      renderApp();
+    }
+
+    function addCustomIngredientForImportPlayer() {
+      const inp = document.getElementById("import-player-custom-input");
+      const raw = inp ? inp.value : "";
+      const idx = gameState.activeEntryPlayerIndex;
+      const check = validateNewIngredient(raw, idx);
+      if (!check.ok) {
+        showToast(check.error, "error");
+        return;
+      }
+
+      gameState.players[idx].ingredients.push(check.cleanName);
+      gameState.players[idx].usedIngredients = [...gameState.players[idx].ingredients];
+
+      if (!Array.isArray(gameState.importedPool)) gameState.importedPool = [];
+      if (!gameState.importedPool.some(x => normalizeIngredientName(x) === normalizeIngredientName(check.cleanName))) {
+        gameState.importedPool.push(check.cleanName);
+      }
+
+      persistState();
+      renderApp();
+    }
+
+    function removeImportPlayerIngredient(playerIdx, ingIdx) {
+      const player = gameState.players[playerIdx];
+      if (!player) return;
+      player.ingredients.splice(ingIdx, 1);
+      player.usedIngredients = [...player.ingredients];
+      persistState();
+      renderApp();
+    }
+
+    function proceedFromImportPlayersToShopping() {
+      const incomplete = gameState.players.some(
+        p => p.ingredients.length < gameState.ingredientsPerPlayer
+      );
+      if (incomplete) {
+        showToast("Inserisci tutti gli ingredienti richiesti per ciascun giocatore prima di proseguire.", "error");
+        return;
+      }
+
+      gameState.players.forEach(p => {
+        p.usedIngredients = [...p.ingredients];
+        if (!Array.isArray(p.previousDrawnManual)) {
+          p.previousDrawnManual = [];
+        }
+      });
+
+      gameState.importedMode = true;
+      persistState();
+      goToScreen("shopping");
+    }
+
+    function completeIngredientsEntry() {
+      const totalTarget = getRequiredTotalIngredientsCount();
+      const minRequired = gameState.players.length * getMinDrawnPerPlayer();
+
+      if (totalTarget < minRequired) {
+        showToast(`Inserisci abbastanza ingredienti: almeno ${minRequired} in totale (almeno 5 per giocatore).`, "error");
+        return;
+      }
+
+      const incomplete = gameState.players.some(
+        p => p.ingredients.length < gameState.ingredientsPerPlayer
+      );
+      if (incomplete) {
+        showToast("Completa l'inserimento degli ingredienti per tutti i giocatori.", "error");
+        return;
+      }
+
+      gameState.importedMode = false;
+      prepareAndGoToDraw();
+    }
+
+    function addManualPreviousDrawnIngredient() {
+      const playerSel = document.getElementById("manual-drawn-player-select");
+      const nameInp = document.getElementById("manual-drawn-name-input");
+      const pIdx = Math.max(0, parseInt(playerSel?.value || "0", 10) || 0);
+      const cleaned = cleanDisplayName(nameInp?.value || "");
+
+      if (!cleaned || cleaned.length < 2) {
+        showToast("Inserisci a mano il nome di un ingrediente estratto in una precedente estrazione.", "error");
+        return;
+      }
+
+      const norm = normalizeIngredientName(cleaned);
+      const alreadyInAny = gameState.players.some(p =>
+        (p.ingredients || []).some(x => normalizeIngredientName(x) === norm) ||
+        (p.usedIngredients || []).some(x => normalizeIngredientName(x) === norm) ||
+        (p.previousDrawnManual || []).some(x => normalizeIngredientName(x) === norm)
+      );
+
+      if (alreadyInAny) {
+        showToast(`"${cleaned}" è già presente nella lista.`, "error");
+        return;
+      }
+
+      const player = gameState.players[pIdx];
+      if (!player) return;
+
+      if (!Array.isArray(player.previousDrawnManual)) player.previousDrawnManual = [];
+      if (!Array.isArray(player.usedIngredients)) player.usedIngredients = [];
+      if (!Array.isArray(player.ingredients)) player.ingredients = [];
+
+      player.previousDrawnManual.push(cleaned);
+      player.usedIngredients.push(cleaned);
+      player.drawnIngredients = [...(player.drawnIngredients || []), cleaned];
+
+      persistState();
+      renderApp();
+      showToast(`Aggiunto "${cleaned}" (estrazione precedente) per ${player.name}.`, "success");
+    }
+
+    function removeManualPreviousDrawnIngredient(pIdx, ingName) {
+      const player = gameState.players[pIdx];
+      if (!player) return;
+      const norm = normalizeIngredientName(ingName);
+      player.previousDrawnManual = (player.previousDrawnManual || []).filter(x => normalizeIngredientName(x) !== norm);
+      player.usedIngredients = (player.usedIngredients || []).filter(x => normalizeIngredientName(x) !== norm);
+      persistState();
+      renderApp();
+    }
+
+    function renderShoppingScreen() {
+      const isImportFlow = Boolean(gameState.importedMode);
+      const allEntries = [];
+
+      gameState.players.forEach((p, pIdx) => {
+        const chosen = (Array.isArray(p.usedIngredients) && p.usedIngredients.length)
+          ? p.usedIngredients
+          : (p.ingredients || []);
+        chosen.forEach((ingName, iIdx) => {
+          const isManualPrev = (p.previousDrawnManual || []).some(
+            m => normalizeIngredientName(m) === normalizeIngredientName(ingName)
+          );
+          allEntries.push({
+            key: `${pIdx}_${iIdx}_${normalizeIngredientName(ingName)}`,
+            playerIndex: pIdx,
+            playerName: p.name,
+            name: ingName,
+            isManualPrev
+          });
+        });
+      });
+
+      const checkedKeys = Array.isArray(gameState.shoppingCheckedKeys)
+        ? gameState.shoppingCheckedKeys
+        : [];
+      const checkedCount = allEntries.filter(e => checkedKeys.includes(e.key)).length;
+
+      return `
+        <section class="screen-view glass-panel rounded-3xl p-5 sm:p-7 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sky-200/10 pb-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+                ${isImportFlow
+                  ? "Modalità Importa · Inserimento manuale ingredienti estratti in precedenza"
+                  : "Dopo l'estrazione · Ingredienti scelti da comprare"}
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Lista della Spesa</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                ${isImportFlow
+                  ? "Inserisci a mano gli ingredienti estratti in una precedente estrazione e spunta quelli già pronti o da comprare."
+                  : "Ogni giocatore compra solo gli ingredienti estratti che ha scelto di usare per il proprio piatto."}
+              </p>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl glass-subcard text-xs font-bold text-ice-200 shrink-0">
+              Comprati: ${checkedCount} / ${allEntries.length}
+            </div>
+          </div>
+
+          ${isImportFlow ? `
+            <div class="glass-subcard rounded-2xl p-4 sm:p-5 border-sky-300/30 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-ice-200">
+                Inserisci a mano ingredienti estratti in una precedente estrazione
+              </div>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <select
+                  id="manual-drawn-player-select"
+                  class="px-3.5 py-3 rounded-xl bg-night-950/90 border border-sky-200/20 text-white text-sm focus:outline-none focus:border-sky-300"
+                >
+                  ${gameState.players.map((p, idx) => `
+                    <option value="${idx}">${escapeHtml(p.name)}</option>
+                  `).join("")}
+                </select>
+                <input
+                  id="manual-drawn-name-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Scrivi ingrediente estratto in precedenza..."
+                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); addManualPreviousDrawnIngredient(); }"
+                  class="flex-1 px-4 py-3 rounded-xl bg-night-950/90 border border-sky-200/20 text-white placeholder-slate-500 focus:outline-none focus:border-sky-300"
+                />
+                <button
+                  type="button"
+                  onclick="addManualPreviousDrawnIngredient()"
+                  class="btn-ice px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold uppercase tracking-wide cursor-pointer shrink-0"
+                >
+                  + Inserisci Estratto
+                </button>
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onclick="copyShoppingListText()"
+              class="px-4 py-2.5 rounded-xl bg-sky-400/15 hover:bg-sky-400/25 border border-sky-300/30 text-ice-100 text-xs sm:text-sm font-bold transition cursor-pointer"
+            >
+              Copia lista come testo
+            </button>
+            <button
+              type="button"
+              onclick="goToScreen('${isImportFlow ? "import-players" : "draw"}')"
+              class="px-4 py-2.5 rounded-xl glass-subcard hover:border-sky-300/40 text-slate-200 hover:text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              ${isImportFlow ? "Modifica giocatori e ingredienti" : "Modifica ingredienti scelti"}
+            </button>
+          </div>
+
+          ${allEntries.length ? `
+            <div class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+              ${allEntries.map(item => {
+                const isChecked = checkedKeys.includes(item.key);
+                return `
+                  <div class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl glass-subcard hover:border-sky-300/35 transition">
+                    <button
+                      type="button"
+                      onclick="toggleShoppingCheck('${escapeHtmlAttr(item.key)}')"
+                      class="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer"
+                    >
+                      <span class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                        isChecked
+                          ? "bg-emerald-400/25 border-emerald-300 text-emerald-200 font-bold"
+                          : "border-slate-500 text-transparent"
+                      }">✓</span>
+                      <span class="text-sm sm:text-base font-semibold truncate ${
+                        isChecked ? "line-through text-slate-500" : "text-white"
+                      }">${escapeHtml(item.name)}</span>
+                      ${item.isManualPrev ? `
+                        <span class="text-[10px] px-2 py-0.5 rounded-md bg-indigo-400/20 text-indigo-200 font-bold shrink-0">
+                          Estratto prec.
+                        </span>
+                      ` : ""}
+                    </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-xs px-2.5 py-1 rounded-lg bg-white/5 text-slate-300">
+                        ${escapeHtml(item.playerName)}
+                      </span>
+                      ${item.isManualPrev ? `
+                        <button
+                          type="button"
+                          onclick="removeManualPreviousDrawnIngredient(${item.playerIndex}, '${escapeHtmlAttr(item.name)}')"
+                          class="text-xs px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 cursor-pointer"
+                          title="Rimuovi ingrediente inserito a mano"
+                        >✕</button>
+                      ` : ""}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : `
+            <div class="text-center py-8 text-sm text-slate-400">
+              Nessun ingrediente selezionato. Torna indietro o inserisci a mano un ingrediente estratto in precedenza.
+            </div>
+          `}
+
+          <div class="pt-3 border-t border-sky-200/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <button
+              type="button"
+              onclick="goToScreen('${isImportFlow ? "import-players" : "draw"}')"
+              class="w-full sm:w-auto px-5 py-3 rounded-xl glass-subcard text-slate-300 hover:text-white text-sm font-semibold cursor-pointer"
+            >
+              ${isImportFlow ? "← Giocatori & Ingredienti" : "← Estrazione"}
+            </button>
+
+            <button
+              type="button"
+              onclick="goToScreen('timer')"
+              class="btn-ice w-full sm:w-auto px-7 py-4 rounded-2xl text-sm sm:text-base font-extrabold uppercase tracking-wide cursor-pointer"
+            >
+              VAI AL TIMER DI CUCINA →
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function toggleShoppingCheck(key) {
+      if (!Array.isArray(gameState.shoppingCheckedKeys)) {
+        gameState.shoppingCheckedKeys = [];
+      }
+      const idx = gameState.shoppingCheckedKeys.indexOf(key);
+      if (idx === -1) {
+        gameState.shoppingCheckedKeys.push(key);
+      } else {
+        gameState.shoppingCheckedKeys.splice(idx, 1);
+      }
+      persistState();
+      renderApp();
+    }
+
+    function copyShoppingListText() {
+      const lines = ["MYSTERY CUISINES - LISTA SPESA", ""];
+      gameState.players.forEach(p => {
+        lines.push(`${p.name}:`);
+        const list = (Array.isArray(p.usedIngredients) && p.usedIngredients.length)
+          ? p.usedIngredients
+          : (p.ingredients || []);
+        list.forEach(ing => lines.push(`  • ${ing}`));
+      });
+      const textToCopy = lines.join("\n");
+
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = textToCopy;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Lista spesa copiata negli appunti!", "success");
+      } catch (err) {
+        showToast("Impossibile copiare automaticamente la lista.", "error");
+      }
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function drawIngredientsForPlayers(forceNewDraw = false) {
+      const minPerPlayer = getMinDrawnPerPlayer();
+      const alreadyDrawn = gameState.players.every(
+        p => Array.isArray(p.drawnIngredients) && p.drawnIngredients.length >= minPerPlayer
+      );
+
+      if (alreadyDrawn && !forceNewDraw) return;
+
+      const allPool = [];
+      gameState.players.forEach(p => {
+        (p.ingredients || []).forEach(ing => allPool.push(ing));
+      });
+
+      const neededTotal = gameState.players.length * minPerPlayer;
+      const normalizedPoolSet = new Set(allPool.map(x => normalizeIngredientName(x)));
+      const expandedPool = [...allPool];
+
+      if (expandedPool.length < neededTotal) {
+        for (const catItem of shuffleArray(INGREDIENTS_CATALOG)) {
+          const norm = normalizeIngredientName(catItem.name);
+          if (!normalizedPoolSet.has(norm)) {
+            normalizedPoolSet.add(norm);
+            expandedPool.push(catItem.name);
+            if (expandedPool.length >= neededTotal) break;
+          }
+        }
+      }
+
+      const shuffled = shuffleArray(expandedPool);
+      let cursor = 0;
+
+      gameState.players.forEach(p => {
+        const countForThisPlayer = Math.max(minPerPlayer, Math.floor(shuffled.length / gameState.players.length));
+        const slice = [];
+        for (let k = 0; k < countForThisPlayer; k++) {
+          slice.push(shuffled[cursor % shuffled.length]);
+          cursor++;
+        }
+        p.drawnIngredients = slice;
+        p.usedIngredients = [];
+      });
+
+      gameState.clocheLifted = false;
+      persistState();
+    }
+
+    function prepareAndGoToDraw() {
+      const totalPool = getAllInsertedIngredientsCount();
+      const minRequired = gameState.players.length * getMinDrawnPerPlayer();
+      if (totalPool < minRequired) {
+        showToast(
+          `Servono almeno ${minRequired} ingredienti in totale (almeno 5 per giocatore). Aggiungine altri prima dell'estrazione.`,
+          "error"
+        );
+        return;
+      }
+      drawIngredientsForPlayers(false);
+      goToScreen("draw");
+    }
+
+    function liftCloche() {
+      drawIngredientsForPlayers(false);
+      gameState.clocheLifted = true;
+      persistState();
+      renderApp();
+    }
+
+    function redrawClocheIngredients() {
+      gameState.clocheLifted = false;
+      persistState();
+      renderApp();
+      setTimeout(() => {
+        drawIngredientsForPlayers(true);
+        gameState.clocheLifted = true;
+        persistState();
+        renderApp();
+        showToast("Nuova estrazione effettuata sotto la cloche!", "info");
+      }, 280);
+    }
+
+    function toggleUsedIngredient(playerIdx, ingName) {
+      const player = gameState.players[playerIdx];
+      if (!player) return;
+      if (!Array.isArray(player.usedIngredients)) player.usedIngredients = [];
+      const idx = player.usedIngredients.indexOf(ingName);
+      if (idx === -1) {
+        player.usedIngredients.push(ingName);
+      } else {
+        player.usedIngredients.splice(idx, 1);
+      }
+      persistState();
+      renderApp();
+    }
+
+    function renderDrawScreen() {
+      const lifted = Boolean(gameState.clocheLifted);
+      const allPlayersMeetMin3 = gameState.players.every(
+        p => (p.usedIngredients || []).length >= 3
+      );
+
+      return `
+        <section class="screen-view space-y-6">
+          <div class="glass-panel rounded-3xl p-5 sm:p-8 text-center space-y-5 overflow-hidden">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Estrazione Casuale</span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">La Cloche del Mistero</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                Solleva la cloche per scoprire gli ingredienti estratti (almeno 5 per giocatore) e indica quali usi.
+              </p>
+            </div>
+
+            <div class="relative mx-auto max-w-2xl pt-16 pb-3">
+              <div
+                id="cloche-dome"
+                class="cloche-dome ${lifted ? "lifted" : ""} mx-auto w-56 sm:w-72 h-28 sm:h-32 rounded-t-full relative z-20 flex flex-col items-center justify-start cursor-pointer"
+                onclick="if(!gameState.clocheLifted) liftCloche();"
+                style="
+                  background: linear-gradient(145deg, rgba(255,255,255,0.45) 0%, rgba(186,230,253,0.22) 38%, rgba(56,189,248,0.12) 72%, rgba(255,255,255,0.35) 100%);
+                  border: 1.5px solid rgba(224,242,254,0.65);
+                  box-shadow: 0 10px 35px rgba(56,189,248,0.28), inset 0 4px 18px rgba(255,255,255,0.55);
+                  backdrop-filter: blur(8px);
+                "
+              >
+                <div class="w-10 h-4 rounded-full bg-gradient-to-b from-white via-sky-200 to-sky-400 shadow-lg -mt-4 border border-white/80"></div>
+                <span class="mt-8 text-xs font-extrabold uppercase tracking-widest text-ice-100 drop-shadow">
+                  ${lifted ? "Estratti" : "Tocca per alzare"}
+                </span>
+              </div>
+
+              <div
+                class="tray-contents ${lifted ? "revealed-contents" : "hidden-contents"} rounded-2xl p-4 sm:p-5 bg-night-950/90 border border-sky-300/25 shadow-2xl -mt-4 relative z-10"
+              >
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+                  ${gameState.players.map((p, pIdx) => {
+                    const drawn = p.drawnIngredients || [];
+                    const used = p.usedIngredients || [];
+                    const extraCount = Math.max(0, used.length - 3);
+                    const meets3 = used.length >= 3;
+
+                    return `
+                      <div class="glass-subcard rounded-2xl p-4 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                          <h3 class="font-extrabold text-white text-sm sm:text-base">${escapeHtml(p.name)}</h3>
+                          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                            extraCount > 0
+                              ? "bg-emerald-400/20 text-emerald-200"
+                              : meets3
+                              ? "bg-sky-400/15 text-ice-200"
+                              : "bg-amber-400/15 text-amber-200"
+                          }">
+                            ${used.length} usati · +${extraCount} pt bonus
+                          </span>
+                        </div>
+
+                        <p class="text-[11px] text-slate-400">
+                          Minimo 3 obbligatori (${meets3 ? "✓ ok" : `mancano ${3 - used.length}`}). Ogni ingrediente oltre i 3 vale <strong>+1 punto</strong>.
+                        </p>
+
+                        <div class="flex flex-wrap gap-1.5">
+                          ${drawn.map(ing => {
+                            const isSelected = used.includes(ing);
+                            return `
+                              <button
+                                type="button"
+                                onclick="toggleUsedIngredient(${pIdx}, '${escapeHtmlAttr(ing)}')"
+                                class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                                  isSelected
+                                    ? "bg-sky-300 text-slate-950 border-white shadow-md"
+                                    : "bg-white/5 hover:bg-white/10 text-slate-200 border-sky-200/15"
+                                }"
+                              >
+                                ${isSelected ? "✓ " : ""}${escapeHtml(ing)}
+                              </button>
+                            `;
+                          }).join("")}
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+
+              <div class="h-3.5 mx-auto w-[96%] rounded-b-2xl bg-gradient-to-r from-slate-600 via-ice-200 to-slate-600 shadow-lg mt-1"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+              ${!lifted ? `
+                <button
+                  type="button"
+                  onclick="liftCloche()"
+                  class="btn-ice px-7 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold uppercase tracking-wide cursor-pointer"
+                >
+                  Solleva la Cloche
+                </button>
+              ` : `
+                <button
+                  type="button"
+                  onclick="redrawClocheIngredients()"
+                  class="px-5 py-3 rounded-xl glass-subcard hover:border-sky-300/40 text-xs sm:text-sm font-bold text-ice-200 cursor-pointer"
+                >
+                  Estrai di nuovo
+                </button>
+              `}
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <button
+              type="button"
+              onclick="goToScreen('entry')"
+              class="w-full sm:w-auto px-5 py-3 rounded-xl glass-subcard text-slate-300 hover:text-white text-sm font-semibold cursor-pointer"
+            >
+              ← Modifica Ingredienti
+            </button>
+
+            <div class="w-full sm:w-auto flex flex-col items-stretch sm:items-end gap-1.5">
+              <button
+                type="button"
+                onclick="goToScreen('shopping')"
+                ${!lifted || !allPlayersMeetMin3 ? "disabled" : ""}
+                class="btn-ice px-7 py-4 rounded-2xl text-sm sm:text-base font-extrabold uppercase tracking-wide cursor-pointer"
+              >
+                Vai alla Lista della Spesa →
+              </button>
+              ${!lifted ? `
+                <span class="text-xs text-slate-400">Prima solleva la cloche per vedere gli ingredienti estratti.</span>
+              ` : !allPlayersMeetMin3 ? `
+                <span class="text-xs text-amber-300">Ogni giocatore deve selezionare almeno 3 ingredienti da usare.</span>
+              ` : ""}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function formatSecondsMMSS(sec) {
+      const safe = Math.max(0, Math.floor(sec));
+      const m = Math.floor(safe / 60);
+      const s = safe % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function playTimerBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.7);
+      } catch (e) {}
+    }
+
+    function startTimerInterval() {
+      if (timerIntervalId) clearInterval(timerIntervalId);
+      gameState.timer.running = true;
+      persistState();
+      renderApp();
+
+      timerIntervalId = setInterval(() => {
+        if (gameState.timer.remainingSeconds > 0) {
+          gameState.timer.remainingSeconds -= 1;
+          persistState();
+          const display = document.getElementById("kitchen-timer-display");
+          if (display) {
+            display.textContent = formatSecondsMMSS(gameState.timer.remainingSeconds);
+          }
+        } else {
+          clearInterval(timerIntervalId);
+          timerIntervalId = null;
+          gameState.timer.running = false;
+          persistState();
+          playTimerBeep();
+          showToast("Tempo di cucina terminato! Pronti alle valutazioni.", "info");
+          renderApp();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (timerIntervalId) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+      gameState.timer.running = false;
+      persistState();
+      renderApp();
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      gameState.timer.remainingSeconds = gameState.timer.totalSeconds;
+      persistState();
+      renderApp();
+    }
+
+    function setTimerPreset(minutes) {
+      pauseTimer();
+      const secs = Math.max(10, minutes * 60);
+      gameState.timer.totalSeconds = secs;
+      gameState.timer.remainingSeconds = secs;
+      persistState();
+      renderApp();
+    }
+
+    function applyCustomTimer() {
+      const minInp = document.getElementById("custom-timer-min");
+      const secInp = document.getElementById("custom-timer-sec");
+      const mins = Math.max(0, Math.min(180, parseInt(minInp?.value || "0", 10) || 0));
+      const secs = Math.max(0, Math.min(59, parseInt(secInp?.value || "0", 10) || 0));
+      const total = mins * 60 + secs;
+      if (total <= 0) {
+        showToast("Imposta una durata maggiore di zero.", "error");
+        return;
+      }
+      pauseTimer();
+      gameState.timer.totalSeconds = total;
+      gameState.timer.remainingSeconds = total;
+      persistState();
+      renderApp();
+      showToast(`Timer impostato su ${formatSecondsMMSS(total)}.`, "success");
+    }
+
+    function renderTimerScreen() {
+      const rem = gameState.timer.remainingSeconds;
+      const running = Boolean(gameState.timer.running);
+      const currentMins = Math.floor(rem / 60);
+      const currentSecs = rem % 60;
+
+      return `
+        <section class="screen-view glass-panel rounded-3xl p-5 sm:p-8 text-center space-y-6">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Preparazione dei Piatti</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1">Timer di Cucina</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">
+              Cucinate con i vostri ingredienti, poi passate alle valutazioni segrete.
+            </p>
+          </div>
+
+          <div class="py-6 px-4 rounded-3xl bg-night-950/90 border border-sky-300/25 shadow-inner">
+            <div id="kitchen-timer-display" class="text-5xl sm:text-7xl font-black tracking-wider ice-metal-title">
+              ${formatSecondsMMSS(rem)}
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+              ${!running ? `
+                <button
+                  type="button"
+                  onclick="startTimerInterval()"
+                  class="btn-ice px-6 py-3 rounded-xl text-sm font-extrabold uppercase cursor-pointer"
+                >
+                  Avvia
+                </button>
+              ` : `
+                <button
+                  type="button"
+                  onclick="pauseTimer()"
+                  class="px-6 py-3 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-100 text-sm font-extrabold uppercase cursor-pointer"
+                >
+                  Pausa
+                </button>
+              `}
+
+              <button
+                type="button"
+                onclick="resetTimer()"
+                class="px-5 py-3 rounded-xl glass-subcard hover:border-sky-300/40 text-sm font-bold text-slate-200 cursor-pointer"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              onclick="goToVotingStart()"
+              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 font-black text-sm sm:text-base uppercase tracking-wider shadow-lg hover:brightness-105 transition cursor-pointer"
+            >
+              VAI DIRETTAMENTE ALLE VALUTAZIONI
+            </button>
+          </div>
+
+          <div class="glass-subcard rounded-2xl p-4 sm:p-5 space-y-4 text-left">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Durate rapide</div>
+            <div class="flex flex-wrap gap-2">
+              ${[5, 10, 15, 20, 30, 45].map(m => `
+                <button
+                  type="button"
+                  onclick="setTimerPreset(${m})"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    Math.round(gameState.timer.totalSeconds / 60) === m
+                      ? "bg-sky-400/25 border-sky-300 text-white"
+                      : "bg-white/5 hover:bg-white/10 border-sky-200/15 text-slate-300"
+                  }"
+                >
+                  ${m} min
+                </button>
+              `).join("")}
+            </div>
+
+            <div class="pt-2 border-t border-sky-200/10 flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+              <div class="flex gap-2 flex-1">
+                <div class="flex-1">
+                  <label class="block text-[11px] text-slate-400 mb-1">Minuti</label>
+                  <input id="custom-timer-min" type="number" min="0" max="180" value="${currentMins}" class="w-full px-3 py-2 rounded-xl bg-night-950 border border-sky-200/20 text-white" />
+                </div>
+                <div class="flex-1">
+                  <label class="block text-[11px] text-slate-400 mb-1">Secondi</label>
+                  <input id="custom-timer-sec" type="number" min="0" max="59" value="${currentSecs}" class="w-full px-3 py-2 rounded-xl bg-night-950 border border-sky-200/20 text-white" />
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="applyCustomTimer()"
+                class="px-4 py-2.5 rounded-xl bg-sky-400/20 hover:bg-sky-400/30 border border-sky-300/35 text-xs sm:text-sm font-bold text-ice-100 cursor-pointer"
+              >
+                Imposta durata
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function goToVotingStart() {
+      pauseTimer();
+      gameState.voting = {
+        voterIndex: 0,
+        handoffReady: false,
+        votesByVoter: {}
+      };
+      persistState();
+      goToScreen("voting");
+    }
+
+    function confirmHandoffScreen() {
+      gameState.voting.handoffReady = true;
+      persistState();
+      renderApp();
+    }
+
+    function setVoteValue(targetIdx, criterion, score) {
+      const vIdx = gameState.voting.voterIndex;
+      if (!gameState.voting.votesByVoter[vIdx]) {
+        gameState.voting.votesByVoter[vIdx] = {};
+      }
+      const prev = gameState.voting.votesByVoter[vIdx][targetIdx] || {
+        appearance: 5,
+        creativity: 5,
+        taste: 5
+      };
+      gameState.voting.votesByVoter[vIdx][targetIdx] = {
+        ...prev,
+        [criterion]: score
+      };
+      persistState();
+      renderApp();
+    }
+
+    function submitVoterBallot() {
+      const vIdx = gameState.voting.voterIndex;
+      const ballot = gameState.voting.votesByVoter[vIdx] || {};
+
+      for (let tIdx = 0; tIdx < gameState.players.length; tIdx++) {
+        if (tIdx === vIdx) continue;
+        const entry = ballot[tIdx];
+        if (!entry || !entry.appearance || !entry.creativity || !entry.taste) {
+          showToast("Assegna un voto (1–10) per Aspetto, Fantasia e Gusto a ciascun altro piatto.", "error");
+          return;
+        }
+      }
+
+      if (vIdx + 1 < gameState.players.length) {
+        gameState.voting.voterIndex = vIdx + 1;
+        gameState.voting.handoffReady = false;
+        persistState();
+        renderApp();
+        showToast("Voto salvato in segreto! Passa il dispositivo al prossimo giocatore.", "success");
+      } else {
+        gameState.reveal = { revealedCount: 0 };
+        persistState();
+        goToScreen("reveal");
+      }
+    }
+
+    function renderVotingScreen() {
+      const vIdx = gameState.voting.voterIndex;
+      const voter = gameState.players[vIdx];
+      const handoffReady = Boolean(gameState.voting.handoffReady);
+
+      if (!voter) {
+        return `<div class="glass-panel rounded-3xl p-6 text-center">Nessun giocatore trovato.</div>`;
+      }
+
+      if (!handoffReady) {
+        return `
+          <section class="screen-view glass-panel rounded-3xl p-6 sm:p-10 text-center space-y-6">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-400/15 border border-sky-300/35 flex items-center justify-center text-2xl font-black text-ice-200">
+              🔒
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Valutazione Segreta · Giocatore ${vIdx + 1} di ${gameState.players.length}</span>
+              <h2 class="text-2xl sm:text-4xl font-extrabold text-white mt-2">
+                Passa il dispositivo a <span class="text-ice-300">${escapeHtml(voter.name)}</span>
+              </h2>
+              <p class="text-sm text-slate-300 max-w-md mx-auto mt-3 leading-relaxed">
+                Assicurati che gli altri giocatori non guardino lo schermo. I tuoi voti su <strong>Aspetto</strong>, <strong>Fantasia</strong> e <strong>Gusto</strong> resteranno segreti fino alla rivelazione finale.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onclick="confirmHandoffScreen()"
+              class="btn-ice px-8 py-4 rounded-2xl text-sm sm:text-base font-extrabold uppercase tracking-wide cursor-pointer"
+            >
+              Sono ${escapeHtml(voter.name)} — Apri Scheda Voto
+            </button>
+          </section>
+        `;
+      }
+
+      const ballot = gameState.voting.votesByVoter[vIdx] || {};
+
+      return `
+        <section class="screen-view space-y-5">
+          <div class="glass-panel rounded-3xl p-5 sm:p-7 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sky-200/10 pb-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Scheda Segreta</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-0.5">
+                  Vota <span class="text-ice-300">${escapeHtml(voter.name)}</span>
+                </h2>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-xl glass-subcard text-xs font-bold text-slate-300">
+                Giocatore ${vIdx + 1} / ${gameState.players.length}
+              </span>
+            </div>
+
+            <div class="space-y-4">
+              ${gameState.players.map((target, tIdx) => {
+                if (tIdx === vIdx) {
+                  return `
+                    <div class="glass-subcard rounded-2xl p-4 opacity-60 flex items-center justify-between">
+                      <div>
+                        <div class="font-bold text-white text-sm">${escapeHtml(target.name)} (Il tuo piatto)</div>
+                        <div class="text-xs text-slate-400">Non puoi autovalutare il tuo piatto.</div>
+                      </div>
+                      <span class="text-xs px-2.5 py-1 rounded-lg bg-white/10 text-slate-300">Escluso</span>
+                    </div>
+                  `;
+                }
+
+                const current = ballot[tIdx] || { appearance: 0, creativity: 0, taste: 0 };
+
+                return `
+                  <div class="glass-subcard rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-white">Piatto di ${escapeHtml(target.name)}</h3>
+                        <p class="text-xs text-slate-400">
+                          Ingredienti usati: ${(target.usedIngredients || []).length ? escapeHtml(target.usedIngredients.join(", ")) : "Non indicati"}
+                        </p>
+                      </div>
+                    </div>
+
+                    ${renderCriterionScale(tIdx, "appearance", "Aspetto", current.appearance)}
+                    ${renderCriterionScale(tIdx, "creativity", "Fantasia", current.creativity)}
+                    ${renderCriterionScale(tIdx, "taste", "Gusto", current.taste)}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+
+            <div class="pt-3 border-t border-sky-200/10 flex justify-end">
+              <button
+                type="button"
+                onclick="submitVoterBallot()"
+                class="btn-ice w-full sm:w-auto px-8 py-4 rounded-2xl text-sm sm:text-base font-extrabold uppercase tracking-wide cursor-pointer"
+              >
+                ${vIdx + 1 < gameState.players.length ? "Conferma e Passa Dispositivo →" : "Conferma e Vai alla Rivelazione →"}
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderCriterionScale(targetIdx, criterion, label, selectedVal) {
+      const values = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      return `
+        <div>
+          <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+            <span class="text-ice-200">${escapeHtml(label)}</span>
+            <span class="text-white">${selectedVal ? `${selectedVal} / 10` : "Da votare"}</span>
+          </div>
+          <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+            ${values.map(val => {
+              const active = selectedVal === val;
+              return `
+                <button
+                  type="button"
+                  onclick="setVoteValue(${targetIdx}, '${criterion}', ${val})"
+                  class="py-2 rounded-lg text-xs font-extrabold border transition cursor-pointer ${
+                    active
+                      ? "bg-sky-300 text-slate-950 border-white shadow"
+                      : "bg-night-950/80 hover:bg-sky-400/15 text-slate-300 border-sky-200/15"
+                  }"
+                >
+                  ${val}
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function computeFinalStandings() {
+      const votesByVoter = gameState.voting.votesByVoter || {};
+
+      return gameState.players.map((player, pIdx) => {
+        let appearanceSum = 0;
+        let creativitySum = 0;
+        let tasteSum = 0;
+        let voterCount = 0;
+
+        for (let vIdx = 0; vIdx < gameState.players.length; vIdx++) {
+          if (vIdx === pIdx) continue;
+          const ballot = votesByVoter[vIdx];
+          if (ballot && ballot[pIdx]) {
+            appearanceSum += Number(ballot[pIdx].appearance || 0);
+            creativitySum += Number(ballot[pIdx].creativity || 0);
+            tasteSum += Number(ballot[pIdx].taste || 0);
+            voterCount++;
+          }
+        }
+
+        const usedCount = (player.usedIngredients || []).length;
+        const extraIngredientsCount = Math.max(0, usedCount - 3);
+        const bonusPoints = extraIngredientsCount * 1;
+        const baseScore = appearanceSum + creativitySum + tasteSum;
+        const totalScore = baseScore + bonusPoints;
+
+        return {
+          playerIndex: pIdx,
+          name: player.name,
+          appearanceSum,
+          creativitySum,
+          tasteSum,
+          voterCount,
+          usedIngredients: player.usedIngredients || [],
+          extraIngredientsCount,
+          bonusPoints,
+          totalScore
+        };
+      }).sort((a, b) => b.totalScore - a.totalScore);
+    }
+
+    function revealNextStanding() {
+      const standings = computeFinalStandings();
+      if (gameState.reveal.revealedCount < standings.length) {
+        gameState.reveal.revealedCount += 1;
+        persistState();
+        renderApp();
+      }
+    }
+
+    function revealAllStandings() {
+      const standings = computeFinalStandings();
+      gameState.reveal.revealedCount = standings.length;
+      persistState();
+      renderApp();
+    }
+
+    function renderRevealScreen() {
+      const standings = computeFinalStandings();
+      const orderedForSuspense = [...standings].reverse();
+      const revealedCount = Math.min(gameState.reveal.revealedCount || 0, orderedForSuspense.length);
+      const allRevealed = revealedCount >= orderedForSuspense.length;
+
+      const rankMap = new Map();
+      standings.forEach((item, idx) => rankMap.set(item.playerIndex, idx + 1));
+
+      return `
+        <section class="screen-view space-y-6">
+          <div class="glass-panel rounded-3xl p-5 sm:p-8 text-center space-y-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Verdetto Finale</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold ice-metal-title">Rivelazione & Vincitore</h2>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto">
+              Ogni piatto unisce i voti ricevuti su <strong>Aspetto</strong>, <strong>Fantasia</strong> e <strong>Gusto</strong> più <strong>+1 punto bonus</strong> per ogni ingrediente usato oltre i 3 obbligatori.
+            </p>
+
+            <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
+              ${!allRevealed ? `
+                <button
+                  type="button"
+                  onclick="revealNextStanding()"
+                  class="btn-ice px-7 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold uppercase tracking-wide cursor-pointer"
+                >
+                  Rivela prossimo (${revealedCount}/${orderedForSuspense.length})
+                </button>
+                <button
+                  type="button"
+                  onclick="revealAllStandings()"
+                  class="px-4 py-3 rounded-xl glass-subcard text-xs sm:text-sm font-semibold text-slate-300 hover:text-white cursor-pointer"
+                >
+                  Rivela tutto
+                </button>
+              ` : `
+                <span class="px-4 py-2 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-extrabold">
+                  🏆 Vincitore: ${escapeHtml(standings[0].name)} (${standings[0].totalScore} pt)
+                </span>
+              `}
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            ${orderedForSuspense.slice(0, revealedCount).map(item => {
+              const rank = rankMap.get(item.playerIndex);
+              const isWinner = rank === 1;
+
+              return `
+                <div class="reveal-card rounded-3xl p-5 sm:p-6 ${
+                  isWinner
+                    ? "bg-gradient-to-br from-amber-400/20 via-sky-400/15 to-night-900 border-2 border-amber-300/60 shadow-2xl"
+                    : "glass-panel"
+                }">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+                    <div class="flex items-center gap-3">
+                      <span class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-base ${
+                        isWinner
+                          ? "bg-amber-300 text-slate-950"
+                          : "bg-sky-400/15 text-ice-200"
+                      }">
+                        #${rank}
+                      </span>
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <h3 class="text-lg sm:text-xl font-extrabold text-white">${escapeHtml(item.name)}</h3>
+                          ${isWinner ? `<span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-300/25 text-amber-200 font-extrabold">VINCITORE</span>` : ""}
+                        </div>
+                        <p class="text-xs text-slate-400">
+                          Usati ${item.usedIngredients.length} ingredienti (${item.extraIngredientsCount} oltre i 3 obbligatori)
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="text-left sm:text-right">
+                      <div class="text-2xl sm:text-3xl font-black text-white">${item.totalScore} <span class="text-sm font-bold text-ice-300">pt</span></div>
+                      <div class="text-xs text-emerald-300 font-semibold">+${item.bonusPoints} pt bonus ingredienti extra</div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2.5 sm:gap-4 mt-4 text-center">
+                    <div class="glass-subcard rounded-2xl p-3">
+                      <div class="text-[11px] uppercase tracking-wider text-slate-400">Aspetto</div>
+                      <div class="text-lg sm:text-xl font-extrabold text-ice-200 mt-0.5">${item.appearanceSum}</div>
+                    </div>
+                    <div class="glass-subcard rounded-2xl p-3">
+                      <div class="text-[11px] uppercase tracking-wider text-slate-400">Fantasia</div>
+                      <div class="text-lg sm:text-xl font-extrabold text-ice-200 mt-0.5">${item.creativitySum}</div>
+                    </div>
+                    <div class="glass-subcard rounded-2xl p-3">
+                      <div class="text-[11px] uppercase tracking-wider text-slate-400">Gusto</div>
+                      <div class="text-lg sm:text-xl font-extrabold text-ice-200 mt-0.5">${item.tasteSum}</div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <button
+              type="button"
+              onclick="goToScreen('home')"
+              class="w-full sm:w-auto px-6 py-3.5 rounded-2xl glass-subcard text-slate-200 hover:text-white text-sm font-bold cursor-pointer"
+            >
+              Torna al Menu
+            </button>
+
+            <button
+              type="button"
+              onclick="startNewGameFlow()"
+              class="btn-ice w-full sm:w-auto px-8 py-4 rounded-2xl text-sm sm:text-base font-extrabold uppercase tracking-wide cursor-pointer"
+            >
+              Gioca Ancora
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeHtmlAttr(str) {
+      return escapeHtml(str).replace(/`/g, "&#96;");
+    }
+
+    function renderApp() {
+      const root = document.getElementById("app-root");
+      if (!root) return;
+      renderHeaderSlot();
+      updateFooterSaveInfo();
+
+      switch (gameState.screen) {
+        case "home":
+          root.innerHTML = renderHomeScreen();
+          break;
+        case "credits":
+          root.innerHTML = renderCreditsScreen();
+          break;
+        case "setup":
+          root.innerHTML = renderSetupScreen();
+          break;
+        case "rules":
+          root.innerHTML = renderRulesScreen();
+          break;
+        case "entry":
+          root.innerHTML = renderEntryScreen();
+          break;
+        case "import-players":
+          root.innerHTML = renderImportPlayersScreen();
+          break;
+        case "shopping":
+          root.innerHTML = renderShoppingScreen();
+          break;
+        case "draw":
+          root.innerHTML = renderDrawScreen();
+          break;
+        case "timer":
+          root.innerHTML = renderTimerScreen();
+          break;
+        case "voting":
+          root.innerHTML = renderVotingScreen();
+          break;
+        case "reveal":
+          root.innerHTML = renderRevealScreen();
+          break;
+        default:
+          root.innerHTML = renderHomeScreen();
+      }
+    }
+
+    function initAmbientParticles() {
+      const canvas = document.getElementById("ambient-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+
+      function syncCanvasSize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      syncCanvasSize();
+
+      const particleCount = width < 640 ? 20 : 34;
+      const particles = Array.from({ length: particleCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.1 + 0.6,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -Math.random() * 0.35 - 0.08,
+        alpha: Math.random() * 0.45 + 0.12
+      }));
+
+      window.addEventListener("resize", syncCanvasSize);
+
+      function tick() {
+        ctx.clearRect(0, 0, width, height);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) {
+            p.y = height + 10;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(186, 230, 253, ${p.alpha})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      tick();
+    }
+
+    function initKeyboardShortcuts() {
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && gameState.screen !== "home") {
+          const activeTag = document.activeElement?.tagName?.toLowerCase();
+          if (activeTag !== "input" && activeTag !== "textarea") {
+            goToScreen("home");
+          }
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initAmbientParticles();
+      initKeyboardShortcuts();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
